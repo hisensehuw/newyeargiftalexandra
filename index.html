@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Секретная посылка с Северного полюса 🎄</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 1s ease;
+            background: linear-gradient(135deg, #0a1628, #1a2a4a, #0d1b2e);
+            position: relative;
+        }
+
+        /* Background themes */
+        body.theme-intro {
+            background: linear-gradient(135deg, #0a1628, #1a2a4a, #0d1b2e);
+        }
+        body.theme-stage1 {
+            background: linear-gradient(135deg, #2a1a0a, #3d2810, #1f1508);
+        }
+        body.theme-stage2 {
+            background: linear-gradient(135deg, #0f0a2a, #1a1040, #0d0820);
+        }
+        body.theme-stage3 {
+            background: linear-gradient(135deg, #0a2028, #103040, #082028);
+        }
+        body.theme-stage4 {
+            background: linear-gradient(135deg, #2a0f1a, #3d1525, #200d15);
+        }
+        body.theme-safe {
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f0f23);
+        }
+        body.theme-final {
+            background: linear-gradient(135deg, #faf8f5, #f5f0e8, #fff9f0);
+        }
+
+        /* Bokeh effect */
+        .bokeh-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bokeh-circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.3;
+            animation: floatBokeh 8s ease-in-out infinite;
+        }
+
+        @keyframes floatBokeh {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.1); }
+        }
+
+        /* Snowflakes canvas */
+        #snowCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Main container */
+        .quest-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 520px;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Glass card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 28px;
+            padding: 36px 28px;
+            width: 100%;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+            display: none;
+        }
+
+        .glass-card.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .glass-card h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 16px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .glass-card p {
+            font-size: 0.95rem;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.7;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .glass-card .question {
+            font-size: 1.05rem;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.92);
+            line-height: 1.6;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        /* Glass button */
+        .glass-btn {
+            display: block;
+            width: 100%;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 400;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .glass-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .glass-btn:active {
+            transform: translateY(0);
+        }
+
+        .glass-btn.primary {
+            background: rgba(255, 255, 255, 0.15);
+            font-weight: 500;
+            font-size: 1rem;
+            padding: 18px 24px;
+        }
+
+        .glass-btn.wrong {
+            animation: shake 0.5s ease;
+            border-color: rgba(255, 130, 120, 0.5);
+            background: rgba(255, 130, 120, 0.15);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        /* Hint message */
+        .hint-msg {
+            text-align: center;
+            color: rgba(255, 180, 170, 0.9);
+            font-size: 0.85rem;
+            margin-top: 8px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .hint-msg.visible {
+            opacity: 1;
+        }
+
+        /* Digit reveal card */
+        .digit-reveal {
+            text-align: center;
+        }
+
+        .digit-reveal .digit-big {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.95);
+            margin: 16px 0;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+        }
+
+        .digit-reveal .digit-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 8px;
+        }
+
+        .digit-reveal .digit-hint {
+            font-size: 0.82rem;
+            color: rgba(255, 255, 255, 0.5);
+            font-style: italic;
+        }
+
+        /* Safe / Keypad */
+        .safe-container {
+            text-align: center;
+        }
+
+        .safe-digits {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .safe-digit-box {
+            width: 56px;
+            height: 68px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+        }
+
+        .safe-digit-box.filled {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .safe-digit-box.error {
+            animation: shake 0.5s ease;
+            border-color: rgba(255, 130, 120, 0.5);
+        }
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        .key-btn {
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 18px;
+            color: rgba(255, 255, 255, 0.9);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .key-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .key-btn:active {
+            transform: scale(0.95);
+        }
+
+        .key-btn.clear-btn {
+            font-size: 1rem;
+            color: rgba(255, 180, 170, 0.9);
+        }
+
+        .safe-error-msg {
+            color: rgba(255, 180, 170, 0.9);
+            font-size: 0.85rem;
+            margin-top: 16px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .safe-error-msg.visible {
+            opacity: 1;
+        }
+
+        /* Box screen */
+        .box-screen {
+            text-align: center;
+            position: relative;
+        }
+
+        .box-screen h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.95);
+            margin-bottom: 24px;
+        }
+
+        .gift-box-wrapper {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            cursor: pointer;
+        }
+
+        .gift-box-wrapper svg {
+            width: 100%;
+            height: 100%;
+            animation: breathe 3s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.02) rotate(0.5deg); }
+            75% { transform: scale(0.98) rotate(-0.5deg); }
+        }
+
+        .open-hint-btn {
+            display: inline-block;
+            padding: 14px 24px;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 400;
+            cursor: pointer;
+            animation: pulse 2s ease-in-out infinite;
+            transition: all 0.3s ease;
+        }
+
+        .open-hint-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.2); }
+            50% { box-shadow: 0 0 20px 5px rgba(255, 255, 255, 0.1); }
+        }
+
+        /* Lid animation */
+        .box-lid {
+            transition: transform 0.6s ease;
+            transform-origin: center top;
+        }
+
+        .box-lid.opening {
+            transform: rotate(-20deg) translateY(-5px);
+        }
+
+        /* Phone peek */
+        .phone-peek {
+            position: absolute;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, 0);
+            width: 60px;
+            height: 30px;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            z-index: 5;
+        }
+
+        .phone-peek.visible {
+            opacity: 1;
+            transform: translate(-50%, -10px);
+        }
+
+        /* Flash overlay */
+        .flash-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+
+        .flash-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Final screen */
+        .final-screen {
+            text-align: center;
+        }
+
+        .final-screen h1 {
+            font-size: 1.8rem;
+            color: #2a2a3a;
+            margin-bottom: 20px;
+        }
+
+        .final-screen p {
+            color: #4a4a5a;
+            font-size: 1rem;
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        .final-screen .easter-egg {
+            color: rgba(100, 100, 120, 0.5);
+            font-size: 0.85rem;
+            margin-top: 24px;
+        }
+
+        /* Final screen glass card override */
+        .glass-card.final-card {
+            background: rgba(255, 255, 255, 0.6);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Runaway button */
+        .runaway-btn {
+            transition: all 0.3s ease;
+        }
+
+        .runaway-btn.escaped {
+            position: fixed;
+            z-index: 100;
+        }
+
+        /* Snowflake decorations for final */
+        .snowflake-deco {
+            position: absolute;
+            color: rgba(200, 200, 210, 0.3);
+            font-size: 1.2rem;
+            pointer-events: none;
+        }
+
+        /* Stage 2 choice buttons */
+        .choice-btns {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .choice-btns .glass-btn {
+            width: auto;
+            min-width: 120px;
+            padding: 16px 32px;
+        }
+
+        /* Responsive */
+        @media (max-width: 400px) {
+            .glass-card {
+                padding: 24px 18px;
+                border-radius: 22px;
+            }
+
+            .glass-card h1 {
+                font-size: 1.25rem;
+            }
+
+            .glass-card p, .glass-card .question {
+                font-size: 0.88rem;
+            }
+
+            .glass-btn {
+                padding: 14px 16px;
+                font-size: 0.85rem;
+            }
+
+            .safe-digit-box {
+                width: 48px;
+                height: 58px;
+                font-size: 1.5rem;
+            }
+
+            .keypad {
+                max-width: 240px;
+            }
+
+            .key-btn {
+                padding: 14px;
+                font-size: 1.1rem;
+            }
+
+            .digit-reveal .digit-big {
+                font-size: 2.8rem;
+            }
+
+            .gift-box-wrapper {
+                width: 160px;
+                height: 160px;
+            }
+        }
+
+        @media (max-width: 340px) {
+            .quest-container {
+                padding: 12px;
+            }
+
+            .glass-card {
+                padding: 20px 14px;
+            }
+        }
+
+        /* Smooth transitions between screens */
+        .screen-transition {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Light beam from box */
+        .light-beam {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 40px;
+            background: radial-gradient(ellipse, rgba(255, 255, 240, 0.6) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        .light-beam.visible {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="theme-intro">
+    <!-- Bokeh background -->
+    <div class="bokeh-container" id="bokehContainer"></div>
+
+    <!-- Snow canvas -->
+    <canvas id="snowCanvas"></canvas>
+
+    <!-- Flash overlay -->
+    <div class="flash-overlay" id="flashOverlay"></div>
+
+    <!-- Main quest container -->
+    <div class="quest-container">
+        <!-- Screen 0: Intro -->
+        <div class="glass-card active" id="screen-intro">
+            <h1>Секретная посылка с Северного полюса 🎄</h1>
+            <p>На твоё имя прибыл особый новогодний груз, но система безопасности Деда Мороза заблокировала его 4-значным шифром. Чтобы открыть сейф, пройди 4 небольших испытания. За каждый верный ответ система выдаст одну цифру кода — обязательно запомни или запиши их по порядку, в конце они понадобятся для взлома замка!</p>
+            <button class="glass-btn primary" onclick="startQuest()">Начать взлом ✨</button>
+        </div>
+
+        <!-- Screen 1: Stage 1 -->
+        <div class="glass-card" id="screen-stage1">
+            <p class="question">До Нового года остаётся ровно 10 секунд. На тумбочке лежат 3 мандарина и 2 бенгальских огня. Что ты зажжёшь первым?</p>
+            <button class="glass-btn" onclick="checkAnswer(1, 0)">Бенгальский огонь</button>
+            <button class="glass-btn" onclick="checkAnswer(1, 1)">Гирлянду</button>
+            <button class="glass-btn" onclick="checkAnswer(1, 2)">Спичку или зажигалку</button>
+            <button class="glass-btn" onclick="checkAnswer(1, 3)">Мандарин</button>
+            <div class="hint-msg" id="hint-stage1">Подумай внимательнее 😉</div>
+        </div>
+
+        <!-- Screen 2: Stage 2 - Choice -->
+        <div class="glass-card" id="screen-stage2-choice">
+            <h1>Выбери направление шифра:</h1>
+            <div class="choice-btns">
+                <button class="glass-btn" onclick="selectStage2('movie')">Кино</button>
+                <button class="glass-btn" onclick="selectStage2('calendar')">Календарь</button>
+            </div>
+        </div>
+
+        <!-- Screen 2: Stage 2 - Movie -->
+        <div class="glass-card" id="screen-stage2-movie">
+            <p class="question">Угадай культовый зимний фильм по 4 эмодзи: 👦🏠😱🎄</p>
+            <button class="glass-btn" onclick="checkAnswer(2, 0)">Один дома</button>
+            <button class="glass-btn" onclick="checkAnswer(2, 1)">Гринч</button>
+            <button class="glass-btn" onclick="checkAnswer(2, 2)">Эльф</button>
+            <button class="glass-btn" onclick="checkAnswer(2, 3)">Ирония судьбы</button>
+            <div class="hint-msg" id="hint-stage2-movie">Подумай внимательнее 😉</div>
+        </div>
+
+        <!-- Screen 2: Stage 2 - Calendar -->
+        <div class="glass-card" id="screen-stage2-calendar">
+            <p class="question">В каком месяце люди меньше всего спят и меньше всего сидят в телефоне, хотя по погоде он похож на соседние?</p>
+            <button class="glass-btn" onclick="checkAnswer(2, 0)">Январь</button>
+            <button class="glass-btn" onclick="checkAnswer(2, 1)">Февраль</button>
+            <button class="glass-btn" onclick="checkAnswer(2, 2)">Декабрь</button>
+            <button class="glass-btn" onclick="checkAnswer(2, 3)">Март</button>
+            <div class="hint-msg" id="hint-stage2-calendar">Подумай внимательнее 😉</div>
+        </div>
+
+        <!-- Screen 3: Stage 3 -->
+        <div class="glass-card" id="screen-stage3">
+            <p class="question">Проверка на внимательность: сколько раз в году на электронных часах можно увидеть красивое время 23:59?</p>
+            <button class="glass-btn" onclick="checkAnswer(3, 0)">1 раз (в новогоднюю ночь)</button>
+            <button class="glass-btn" onclick="checkAnswer(3, 1)">12 раз</button>
+            <button class="glass-btn" onclick="checkAnswer(3, 2)">365 раз</button>
+            <button class="glass-btn" onclick="checkAnswer(3, 3)">24 раза</button>
+            <div class="hint-msg" id="hint-stage3">Подумай внимательнее 😉</div>
+        </div>
+
+        <!-- Screen 4: Stage 4 -->
+        <div class="glass-card" id="screen-stage4">
+            <p class="question">Финальная проверка личности! Система должна убедиться, что подарок получает нужный человек: кто самая красивая девушка, которая прямо сейчас проходит этот квест?</p>
+            <button class="glass-btn" onclick="checkAnswer(4, 0)">Конечно я ✨</button>
+            <button class="glass-btn runaway-btn" id="runawayBtn" onmouseenter="runAway()" ontouchstart="runAwayTouch(event)">Не я</button>
+            <div class="hint-msg" id="hint-stage4">Подумай внимательнее 😉</div>
+        </div>
+
+        <!-- Digit reveal screen -->
+        <div class="glass-card digit-reveal" id="screen-digit">
+            <h1>Верно! ✨</h1>
+            <div class="digit-label" id="digitLabel">Твоя 1-я цифра кода:</div>
+            <div class="digit-big" id="digitValue">?</div>
+            <p class="digit-hint">Обязательно запомни или запиши её!</p>
+            <button class="glass-btn primary" id="digitNextBtn" onclick="goNextStage()">Дальше →</button>
+        </div>
+
+        <!-- Screen 5: Safe -->
+        <div class="glass-card safe-container" id="screen-safe">
+            <h1>Введи 4-значный код 🔐</h1>
+            <div class="safe-digits" id="safeDigits">
+                <div class="safe-digit-box" id="sd0"></div>
+                <div class="safe-digit-box" id="sd1"></div>
+                <div class="safe-digit-box" id="sd2"></div>
+                <div class="safe-digit-box" id="sd3"></div>
+            </div>
+            <div class="keypad">
+                <button class="key-btn" onclick="pressKey('1')">1</button>
+                <button class="key-btn" onclick="pressKey('2')">2</button>
+                <button class="key-btn" onclick="pressKey('3')">3</button>
+                <button class="key-btn" onclick="pressKey('4')">4</button>
+                <button class="key-btn" onclick="pressKey('5')">5</button>
+                <button class="key-btn" onclick="pressKey('6')">6</button>
+                <button class="key-btn" onclick="pressKey('7')">7</button>
+                <button class="key-btn" onclick="pressKey('8')">8</button>
+                <button class="key-btn" onclick="pressKey('9')">9</button>
+                <button class="key-btn clear-btn" onclick="pressClear()">C</button>
+                <button class="key-btn" onclick="pressKey('0')">0</button>
+                <button class="key-btn" style="visibility:hidden;"></button>
+            </div>
+            <div class="safe-error-msg" id="safeError">Неверный шифр, проверь свои записи 😉</div>
+        </div>
+
+        <!-- Screen 6: Box -->
+        <div class="glass-card box-screen" id="screen-box">
+            <h2>Ты взломала новогодний сейф! 🎄✨</h2>
+            <div class="gift-box-wrapper" id="giftBoxWrapper" onclick="openBox()">
+                <svg id="giftBoxSvg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Box body -->
+                    <rect x="30" y="90" width="140" height="90" rx="8" fill="#8b2252" stroke="#a0306a" stroke-width="2"/>
+                    <!-- Vertical ribbon on body -->
+                    <rect x="90" y="90" width="20" height="90" fill="#d4a843" opacity="0.8"/>
+                    <!-- Lid -->
+                    <g class="box-lid" id="boxLid">
+                        <rect x="25" y="65" width="150" height="30" rx="6" fill="#a0306a" stroke="#b84080" stroke-width="2"/>
+                        <!-- Horizontal ribbon on lid -->
+                        <rect x="25" y="73" width="150" height="14" fill="#d4a843" opacity="0.8"/>
+                        <!-- Bow -->
+                        <ellipse cx="100" cy="60" rx="22" ry="14" fill="#d4a843" opacity="0.9"/>
+                        <ellipse cx="82" cy="55" rx="14" ry="10" fill="#e8c050" opacity="0.8" transform="rotate(-20, 82, 55)"/>
+                        <ellipse cx="118" cy="55" rx="14" ry="10" fill="#e8c050" opacity="0.8" transform="rotate(20, 118, 55)"/>
+                        <circle cx="100" cy="60" r="6" fill="#c49530"/>
+                    </g>
+                    <!-- Light beam (hidden initially) -->
+                    <g id="lightBeamSvg" opacity="0">
+                        <ellipse cx="100" cy="85" rx="40" ry="8" fill="rgba(255,255,240,0.5)"/>
+                    </g>
+                </svg>
+                <!-- Phone peek element -->
+                <div class="phone-peek" id="phonePeek">
+                    <svg viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Phone top edge -->
+                        <rect x="5" y="5" width="50" height="25" rx="4" fill="#e8e8ec" stroke="#c0c0c8" stroke-width="1"/>
+                        <!-- Silver frame top -->
+                        <rect x="5" y="5" width="50" height="4" rx="2" fill="#d0d0d8"/>
+                        <!-- White glass top -->
+                        <rect x="7" y="7" width="46" height="20" rx="3" fill="#f5f5f8"/>
+                        <!-- Camera -->
+                        <circle cx="22" cy="15" r="4" fill="#2a2a35" stroke="#888" stroke-width="0.5"/>
+                        <circle cx="22" cy="15" r="2" fill="#1a1a25"/>
+                        <!-- Flash -->
+                        <circle cx="32" cy="15" r="2.5" fill="#f0e8c0" stroke="#ccc" stroke-width="0.3"/>
+                    </svg>
+                </div>
+                <div class="light-beam" id="lightBeam"></div>
+            </div>
+            <button class="open-hint-btn" onclick="openBox()">Нажми на коробку, чтобы открыть 👆</button>
+        </div>
+
+        <!-- Screen 7: Final -->
+        <div class="glass-card final-card final-screen" id="screen-final">
+            <h1>С Новым годом! ✨🎄</h1>
+            <p>Твой настоящий подарок уже ждёт тебя совсем рядом — самое время открыть его вживую!</p>
+            <p class="easter-egg">Успела заметить, что мелькнуло в коробке? 😉</p>
+        </div>
+    </div>
+
+    <script>
+        // ===== CODE GENERATION =====
+        let secretCode = '';
+        let currentStage = 0;
+        let stage2Choice = '';
+        let safeInput = '';
+
+        function generateCode() {
+            let digits = [];
+            while (digits.length < 4) {
+                let d = Math.floor(Math.random() * 10);
+                // Avoid consecutive repeating digits
+                if (digits.length === 0 || digits[digits.length - 1] !== d) {
+                    digits.push(d);
+                }
+            }
+            // Make sure it's not a sequential pattern like 1234 or 0000
+            let code = digits.join('');
+            if (code === '1234' || code === '0000' || code === '4321') {
+                return generateCode();
+            }
+            return code;
+        }
+
+        secretCode = generateCode();
+
+        // ===== BOKEH BACKGROUND =====
+        function createBokeh() {
+            const container = document.getElementById('bokehContainer');
+            const colors = [
+                'rgba(255, 200, 100, 0.3)',
+                'rgba(200, 150, 255, 0.2)',
+                'rgba(100, 200, 255, 0.2)',
+                'rgba(255, 150, 180, 0.2)',
+                'rgba(255, 220, 150, 0.25)'
+            ];
+
+            for (let i = 0; i < 8; i++) {
+                const circle = document.createElement('div');
+                circle.className = 'bokeh-circle';
+                const size = 80 + Math.random() * 150;
+                circle.style.width = size + 'px';
+                circle.style.height = size + 'px';
+                circle.style.left = Math.random() * 100 + '%';
+                circle.style.top = Math.random() * 100 + '%';
+                circle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                circle.style.animationDelay = Math.random() * 5 + 's';
+                circle.style.animationDuration = (6 + Math.random() * 6) + 's';
+                container.appendChild(circle);
+            }
+        }
+        createBokeh();
+
+        // ===== SNOWFLAKES =====
+        const snowCanvas = document.getElementById('snowCanvas');
+        const ctx = snowCanvas.getContext('2d');
+        let snowflakes = [];
+
+        function resizeCanvas() {
+            snowCanvas.width = window.innerWidth;
+            snowCanvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        function createSnowflakes() {
+            snowflakes = [];
+            const count = Math.min(60, Math.floor(window.innerWidth / 15));
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * snowCanvas.width,
+                    y: Math.random() * snowCanvas.height,
+                    r: 1 + Math.random() * 2.5,
+                    speed: 0.3 + Math.random() * 0.8,
+                    wind: -0.2 + Math.random() * 0.4,
+                    opacity: 0.3 + Math.random() * 0.5
+                });
+            }
+        }
+        createSnowflakes();
+
+        function animateSnow() {
+            ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+            snowflakes.forEach(f => {
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+                ctx.fill();
+                f.y += f.speed;
+                f.x += f.wind + Math.sin(f.y * 0.01) * 0.3;
+                if (f.y > snowCanvas.height + 5) {
+                    f.y = -5;
+                    f.x = Math.random() * snowCanvas.width;
+                }
+                if (f.x > snowCanvas.width) f.x = 0;
+                if (f.x < 0) f.x = snowCanvas.width;
+            });
+            requestAnimationFrame(animateSnow);
+        }
+        animateSnow();
+
+        // ===== SCREEN MANAGEMENT =====
+        function showScreen(id) {
+            document.querySelectorAll('.glass-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            setTimeout(() => {
+                const screen = document.getElementById(id);
+                screen.classList.add('active');
+                screen.classList.add('screen-transition');
+            }, 100);
+        }
+
+        function setTheme(theme) {
+            document.body.className = '';
+            document.body.classList.add('theme-' + theme);
+        }
+
+        // ===== QUEST FLOW =====
+        function startQuest() {
+            currentStage = 1;
+            setTheme('stage1');
+            showScreen('screen-stage1');
+        }
+
+        // Correct answers: stage 1 -> index 2, stage 2 movie -> index 0, stage 2 calendar -> index 1, stage 3 -> index 2, stage 4 -> index 0
+        const correctAnswers = {
+            1: 2,
+            '2-movie': 0,
+            '2-calendar': 1,
+            3: 2,
+            4: 0
+        };
+
+        function checkAnswer(stage, answerIndex) {
+            let correct;
+            if (stage === 2) {
+                correct = correctAnswers['2-' + stage2Choice];
+            } else {
+                correct = correctAnswers[stage];
+            }
+
+            if (answerIndex === correct) {
+                showDigit(stage);
+            } else {
+                // Shake wrong answer
+                let screenId;
+                if (stage === 1) screenId = 'screen-stage1';
+                else if (stage === 2) screenId = 'screen-stage2-' + stage2Choice;
+                else if (stage === 3) screenId = 'screen-stage3';
+                else if (stage === 4) screenId = 'screen-stage4';
+
+                const buttons = document.querySelectorAll('#' + screenId + ' .glass-btn');
+                buttons[answerIndex].classList.add('wrong');
+                setTimeout(() => {
+                    buttons[answerIndex].classList.remove('wrong');
+                }, 600);
+
+                // Show hint
+                let hintId;
+                if (stage === 1) hintId = 'hint-stage1';
+                else if (stage === 2) hintId = 'hint-stage2-' + stage2Choice;
+                else if (stage === 3) hintId = 'hint-stage3';
+                else if (stage === 4) hintId = 'hint-stage4';
+
+                const hint = document.getElementById(hintId);
+                hint.classList.add('visible');
+                setTimeout(() => hint.classList.remove('visible'), 2000);
+            }
+        }
+
+        function showDigit(stage) {
+            const digit = secretCode[stage - 1];
+            const ordinal = ['1-я', '2-я', '3-я', '4-я'][stage - 1];
+
+            document.getElementById('digitLabel').textContent = `Твоя ${ordinal} цифра кода:`;
+            document.getElementById('digitValue').textContent = digit;
+
+            if (stage === 4) {
+                document.getElementById('digitNextBtn').textContent = 'Перейти к сейфу 🔐';
+            } else {
+                document.getElementById('digitNextBtn').textContent = 'Дальше →';
+            }
+
+            showScreen('screen-digit');
+        }
+
+        function goNextStage() {
+            if (currentStage === 1) {
+                currentStage = 2;
+                setTheme('stage2');
+                showScreen('screen-stage2-choice');
+            } else if (currentStage === 2) {
+                currentStage = 3;
+                setTheme('stage3');
+                showScreen('screen-stage3');
+            } else if (currentStage === 3) {
+                currentStage = 4;
+                setTheme('stage4');
+                showScreen('screen-stage4');
+            } else if (currentStage === 4) {
+                setTheme('safe');
+                showScreen('screen-safe');
+            }
+        }
+
+        // ===== STAGE 2 CHOICE =====
+        function selectStage2(choice) {
+            stage2Choice = choice;
+            if (choice === 'movie') {
+                showScreen('screen-stage2-movie');
+            } else {
+                showScreen('screen-stage2-calendar');
+            }
+        }
+
+        // ===== STAGE 4 RUNAWAY BUTTON =====
+        const funnyTexts = ['Ошибка доступа 😜', 'Даже не пытайся', 'Система не верит', 'Жми левую кнопку!'];
+        let funnyIndex = 0;
+
+        function runAway() {
+            const btn = document.getElementById('runawayBtn');
+            const card = document.getElementById('screen-stage4');
+            const cardRect = card.getBoundingClientRect();
+
+            // Make it escaped (fixed position)
+            btn.classList.add('escaped');
+
+            const btnWidth = btn.offsetWidth || 120;
+            const btnHeight = btn.offsetHeight || 48;
+
+            const maxX = window.innerWidth - btnWidth - 20;
+            const maxY = window.innerHeight - btnHeight - 20;
+
+            let newX, newY;
+            let attempts = 0;
+            do {
+                newX = 20 + Math.random() * (maxX - 20);
+                newY = 20 + Math.random() * (maxY - 20);
+                attempts++;
+            } while (
+                attempts < 30 &&
+                newX > cardRect.left - 10 &&
+                newX < cardRect.right - 10 &&
+                newY > cardRect.top - 10 &&
+                newY < cardRect.bottom - 10
+            );
+
+            btn.style.left = newX + 'px';
+            btn.style.top = newY + 'px';
+            btn.textContent = funnyTexts[funnyIndex % funnyTexts.length];
+            funnyIndex++;
+        }
+
+        function runAwayTouch(e) {
+            e.preventDefault();
+            runAway();
+        }
+
+        // ===== SAFE / KEYPAD =====
+        function pressKey(digit) {
+            if (safeInput.length >= 4) return;
+            safeInput += digit;
+            updateSafeDisplay();
+
+            if (safeInput.length === 4) {
+                setTimeout(checkSafeCode, 300);
+            }
+        }
+
+        function pressClear() {
+            safeInput = '';
+            updateSafeDisplay();
+            document.getElementById('safeError').classList.remove('visible');
+        }
+
+        function updateSafeDisplay() {
+            for (let i = 0; i < 4; i++) {
+                const box = document.getElementById('sd' + i);
+                if (i < safeInput.length) {
+                    box.textContent = safeInput[i];
+                    box.classList.add('filled');
+                } else {
+                    box.textContent = '';
+                    box.classList.remove('filled');
+                }
+            }
+        }
+
+        function checkSafeCode() {
+            if (safeInput === secretCode) {
+                // Success!
+                setTheme('safe');
+                showScreen('screen-box');
+            } else {
+                // Error
+                document.getElementById('safeError').classList.add('visible');
+                document.querySelectorAll('.safe-digit-box').forEach(box => {
+                    box.classList.add('error');
+                });
+                setTimeout(() => {
+                    document.querySelectorAll('.safe-digit-box').forEach(box => {
+                        box.classList.remove('error');
+                    });
+                    safeInput = '';
+                    updateSafeDisplay();
+                    document.getElementById('safeError').classList.remove('visible');
+                }, 1200);
+            }
+        }
+
+        // ===== BOX OPENING =====
+        let boxOpened = false;
+
+        function openBox() {
+            if (boxOpened) return;
+            boxOpened = true;
+
+            const lid = document.getElementById('boxLid');
+            const phonePeek = document.getElementById('phonePeek');
+            const lightBeam = document.getElementById('lightBeam');
+            const lightBeamSvg = document.getElementById('lightBeamSvg');
+
+            // Step 1: Open lid
+            lid.classList.add('opening');
+            lightBeam.classList.add('visible');
+            lightBeamSvg.setAttribute('opacity', '0.6');
+
+            // Step 2: After 0.4s, show phone peek
+            setTimeout(() => {
+                phonePeek.classList.add('visible');
+            }, 400);
+
+            // Step 3: After 0.6-0.8s, trigger flash from flash point
+            setTimeout(() => {
+                // Flash!
+                const flash = document.getElementById('flashOverlay');
+                flash.classList.add('active');
+
+                // Step 4: After flash, transition to final screen
+                setTimeout(() => {
+                    setTheme('final');
+                    showScreen('screen-final');
+                    // Fade out flash slowly to reveal final
+                    setTimeout(() => {
+                        flash.style.transition = 'opacity 1s ease';
+                        flash.classList.remove('active');
+                    }, 400);
+                }, 600);
+            }, 700);
+        }
+
+        // ===== INIT =====
+    </script>
+</body>
+</html>
