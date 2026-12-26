@@ -1,1105 +1,1369 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Секретная посылка с Северного полюса 🎄</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Montserrat', sans-serif;
-            min-height: 100vh;
-            overflow-x: hidden;
-            overflow-y: auto;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 1s ease;
-            background: linear-gradient(135deg, #0a1628, #1a2a4a, #0d1b2e);
-            position: relative;
-        }
-
-        /* Background themes */
-        body.theme-intro {
-            background: linear-gradient(135deg, #0a1628, #1a2a4a, #0d1b2e);
-        }
-        body.theme-stage1 {
-            background: linear-gradient(135deg, #2a1a0a, #3d2810, #1f1508);
-        }
-        body.theme-stage2 {
-            background: linear-gradient(135deg, #0f0a2a, #1a1040, #0d0820);
-        }
-        body.theme-stage3 {
-            background: linear-gradient(135deg, #0a2028, #103040, #082028);
-        }
-        body.theme-stage4 {
-            background: linear-gradient(135deg, #2a0f1a, #3d1525, #200d15);
-        }
-        body.theme-safe {
-            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f0f23);
-        }
-        body.theme-final {
-            background: linear-gradient(135deg, #faf8f5, #f5f0e8, #fff9f0);
-        }
-
-        /* Bokeh effect */
-        .bokeh-container {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-            overflow: hidden;
-        }
-
-        .bokeh-circle {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(40px);
-            opacity: 0.3;
-            animation: floatBokeh 8s ease-in-out infinite;
-        }
-
-        @keyframes floatBokeh {
-            0%, 100% { transform: translateY(0) scale(1); }
-            50% { transform: translateY(-20px) scale(1.1); }
-        }
-
-        /* Snowflakes canvas */
-        #snowCanvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        /* Main container */
-        .quest-container {
-            position: relative;
-            z-index: 10;
-            width: 100%;
-            max-width: 520px;
-            padding: 20px;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* Glass card */
-        .glass-card {
-            background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            border-radius: 28px;
-            padding: 36px 28px;
-            width: 100%;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            opacity: 0;
-            transform: translateY(20px);
-            transition: opacity 0.6s ease, transform 0.6s ease;
-            display: none;
-        }
-
-        .glass-card.active {
-            display: block;
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .glass-card h1 {
-            font-size: 1.5rem;
-            font-weight: 600;
-            color: rgba(255, 255, 255, 0.95);
-            margin-bottom: 16px;
-            text-align: center;
-            line-height: 1.4;
-        }
-
-        .glass-card p {
-            font-size: 0.95rem;
-            font-weight: 300;
-            color: rgba(255, 255, 255, 0.8);
-            line-height: 1.7;
-            margin-bottom: 24px;
-            text-align: center;
-        }
-
-        .glass-card .question {
-            font-size: 1.05rem;
-            font-weight: 400;
-            color: rgba(255, 255, 255, 0.92);
-            line-height: 1.6;
-            margin-bottom: 24px;
-            text-align: center;
-        }
-
-        /* Glass button */
-        .glass-btn {
-            display: block;
-            width: 100%;
-            padding: 16px 20px;
-            margin-bottom: 12px;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 20px;
-            color: rgba(255, 255, 255, 0.9);
-            font-family: 'Montserrat', sans-serif;
-            font-size: 0.92rem;
-            font-weight: 400;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-align: center;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-        }
-
-        .glass-btn:hover {
-            background: rgba(255, 255, 255, 0.18);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
-        }
-
-        .glass-btn:active {
-            transform: translateY(0);
-        }
-
-        .glass-btn.primary {
-            background: rgba(255, 255, 255, 0.15);
-            font-weight: 500;
-            font-size: 1rem;
-            padding: 18px 24px;
-        }
-
-        .glass-btn.wrong {
-            animation: shake 0.5s ease;
-            border-color: rgba(255, 130, 120, 0.5);
-            background: rgba(255, 130, 120, 0.15);
-        }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20% { transform: translateX(-8px); }
-            40% { transform: translateX(8px); }
-            60% { transform: translateX(-5px); }
-            80% { transform: translateX(5px); }
-        }
-
-        /* Hint message */
-        .hint-msg {
-            text-align: center;
-            color: rgba(255, 180, 170, 0.9);
-            font-size: 0.85rem;
-            margin-top: 8px;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .hint-msg.visible {
-            opacity: 1;
-        }
-
-        /* Digit reveal card */
-        .digit-reveal {
-            text-align: center;
-        }
-
-        .digit-reveal .digit-big {
-            font-size: 3.5rem;
-            font-weight: 700;
-            color: rgba(255, 255, 255, 0.95);
-            margin: 16px 0;
-            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
-        }
-
-        .digit-reveal .digit-label {
-            font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.7);
-            margin-bottom: 8px;
-        }
-
-        .digit-reveal .digit-hint {
-            font-size: 0.82rem;
-            color: rgba(255, 255, 255, 0.5);
-            font-style: italic;
-        }
-
-        /* Safe / Keypad */
-        .safe-container {
-            text-align: center;
-        }
-
-        .safe-digits {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            margin-bottom: 28px;
-        }
-
-        .safe-digit-box {
-            width: 56px;
-            height: 68px;
-            background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.8rem;
-            font-weight: 600;
-            color: rgba(255, 255, 255, 0.9);
-            transition: all 0.3s ease;
-        }
-
-        .safe-digit-box.filled {
-            background: rgba(255, 255, 255, 0.15);
-            border-color: rgba(255, 255, 255, 0.4);
-        }
-
-        .safe-digit-box.error {
-            animation: shake 0.5s ease;
-            border-color: rgba(255, 130, 120, 0.5);
-        }
-
-        .keypad {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            max-width: 280px;
-            margin: 0 auto;
-        }
-
-        .key-btn {
-            padding: 16px;
-            background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 18px;
-            color: rgba(255, 255, 255, 0.9);
-            font-family: 'Montserrat', sans-serif;
-            font-size: 1.3rem;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .key-btn:hover {
-            background: rgba(255, 255, 255, 0.15);
-        }
-
-        .key-btn:active {
-            transform: scale(0.95);
-        }
-
-        .key-btn.clear-btn {
-            font-size: 1rem;
-            color: rgba(255, 180, 170, 0.9);
-        }
-
-        .safe-error-msg {
-            color: rgba(255, 180, 170, 0.9);
-            font-size: 0.85rem;
-            margin-top: 16px;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .safe-error-msg.visible {
-            opacity: 1;
-        }
-
-        /* Box screen */
-        .box-screen {
-            text-align: center;
-            position: relative;
-        }
-
-        .box-screen h2 {
-            font-size: 1.3rem;
-            font-weight: 600;
-            color: rgba(255, 255, 255, 0.95);
-            margin-bottom: 24px;
-        }
-
-        .gift-box-wrapper {
-            position: relative;
-            width: 200px;
-            height: 200px;
-            margin: 0 auto 20px;
-            cursor: pointer;
-        }
-
-        .gift-box-wrapper svg {
-            width: 100%;
-            height: 100%;
-            animation: breathe 3s ease-in-out infinite;
-        }
-
-        @keyframes breathe {
-            0%, 100% { transform: scale(1) rotate(0deg); }
-            25% { transform: scale(1.02) rotate(0.5deg); }
-            75% { transform: scale(0.98) rotate(-0.5deg); }
-        }
-
-        .open-hint-btn {
-            display: inline-block;
-            padding: 14px 24px;
-            background: rgba(255, 255, 255, 0.12);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            border-radius: 20px;
-            color: rgba(255, 255, 255, 0.9);
-            font-family: 'Montserrat', sans-serif;
-            font-size: 0.9rem;
-            font-weight: 400;
-            cursor: pointer;
-            animation: pulse 2s ease-in-out infinite;
-            transition: all 0.3s ease;
-        }
-
-        .open-hint-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        @keyframes pulse {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.2); }
-            50% { box-shadow: 0 0 20px 5px rgba(255, 255, 255, 0.1); }
-        }
-
-        /* Lid animation */
-        .box-lid {
-            transition: transform 0.6s ease;
-            transform-origin: center top;
-        }
-
-        .box-lid.opening {
-            transform: rotate(-20deg) translateY(-5px);
-        }
-
-        /* Phone peek */
-        .phone-peek {
-            position: absolute;
-            top: 55%;
-            left: 50%;
-            transform: translate(-50%, 0);
-            width: 60px;
-            height: 30px;
-            opacity: 0;
-            transition: opacity 0.3s ease, transform 0.3s ease;
-            z-index: 5;
-        }
-
-        .phone-peek.visible {
-            opacity: 1;
-            transform: translate(-50%, -10px);
-        }
-
-        /* Flash overlay */
-        .flash-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #fff;
-            z-index: 1000;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.35s ease;
-        }
-
-        .flash-overlay.active {
-            opacity: 1;
-            pointer-events: all;
-        }
-
-        /* Final screen */
-        .final-screen {
-            text-align: center;
-        }
-
-        .final-screen h1 {
-            font-size: 1.8rem;
-            color: #2a2a3a;
-            margin-bottom: 20px;
-        }
-
-        .final-screen p {
-            color: #4a4a5a;
-            font-size: 1rem;
-            line-height: 1.7;
-            margin-bottom: 16px;
-        }
-
-        .final-screen .easter-egg {
-            color: rgba(100, 100, 120, 0.5);
-            font-size: 0.85rem;
-            margin-top: 24px;
-        }
-
-        /* Final screen glass card override */
-        .glass-card.final-card {
-            background: rgba(255, 255, 255, 0.6);
-            border-color: rgba(255, 255, 255, 0.5);
-        }
-
-        /* Runaway button */
-        .runaway-btn {
-            transition: all 0.3s ease;
-        }
-
-        .runaway-btn.escaped {
-            position: fixed;
-            z-index: 100;
-        }
-
-        /* Snowflake decorations for final */
-        .snowflake-deco {
-            position: absolute;
-            color: rgba(200, 200, 210, 0.3);
-            font-size: 1.2rem;
-            pointer-events: none;
-        }
-
-        /* Stage 2 choice buttons */
-        .choice-btns {
-            display: flex;
-            gap: 16px;
-            justify-content: center;
-            margin-top: 20px;
-        }
-
-        .choice-btns .glass-btn {
-            width: auto;
-            min-width: 120px;
-            padding: 16px 32px;
-        }
-
-        /* Responsive */
-        @media (max-width: 400px) {
-            .glass-card {
-                padding: 24px 18px;
-                border-radius: 22px;
-            }
-
-            .glass-card h1 {
-                font-size: 1.25rem;
-            }
-
-            .glass-card p, .glass-card .question {
-                font-size: 0.88rem;
-            }
-
-            .glass-btn {
-                padding: 14px 16px;
-                font-size: 0.85rem;
-            }
-
-            .safe-digit-box {
-                width: 48px;
-                height: 58px;
-                font-size: 1.5rem;
-            }
-
-            .keypad {
-                max-width: 240px;
-            }
-
-            .key-btn {
-                padding: 14px;
-                font-size: 1.1rem;
-            }
-
-            .digit-reveal .digit-big {
-                font-size: 2.8rem;
-            }
-
-            .gift-box-wrapper {
-                width: 160px;
-                height: 160px;
-            }
-        }
-
-        @media (max-width: 340px) {
-            .quest-container {
-                padding: 12px;
-            }
-
-            .glass-card {
-                padding: 20px 14px;
-            }
-        }
-
-        /* Smooth transitions between screens */
-        .screen-transition {
-            animation: fadeInUp 0.6s ease forwards;
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* Light beam from box */
-        .light-beam {
-            position: absolute;
-            top: 40%;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 80px;
-            height: 40px;
-            background: radial-gradient(ellipse, rgba(255, 255, 240, 0.6) 0%, transparent 70%);
-            opacity: 0;
-            transition: opacity 0.5s ease;
-            pointer-events: none;
-        }
-
-        .light-beam.visible {
-            opacity: 1;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Секретная посылка с Северного полюса 🎄</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --glass-bg: rgba(255, 255, 255, 0.12);
+  --glass-border: rgba(255, 255, 255, 0.25);
+  --glass-blur: 24px;
+  --radius: 28px;
+  --radius-lg: 32px;
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.8);
+  --transition: 0.3s ease;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-family: 'Montserrat', sans-serif;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  transition: background 1s ease;
+}
+
+/* === BACKGROUND LAYERS === */
+#bg-layer {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  overflow: hidden;
+  transition: opacity 1s ease;
+}
+
+#bg-gradient {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  transition: background 1.2s ease;
+}
+
+#bg-svg-container {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  filter: blur(30px);
+  opacity: 0.7;
+  transition: opacity 1s ease;
+}
+
+#bg-svg-container svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0; left: 0;
+}
+
+#snow-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* === MAIN CONTAINER === */
+#app {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 560px;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.screen {
+  display: none;
+  width: 100%;
+  animation: fadeIn 0.6s ease;
+}
+
+.screen.active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === GLASS CARD === */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 36px 28px;
+  box-shadow: var(--shadow);
+  width: 100%;
+  text-align: center;
+}
+
+.glass-card h1 {
+  font-size: clamp(1.4rem, 5vw, 1.9rem);
+  font-weight: 700;
+  margin-bottom: 16px;
+  line-height: 1.3;
+}
+
+.glass-card h2 {
+  font-size: clamp(1.2rem, 4vw, 1.5rem);
+  font-weight: 600;
+  margin-bottom: 14px;
+  line-height: 1.3;
+}
+
+.glass-card p {
+  font-size: clamp(0.9rem, 3.2vw, 1.05rem);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+  font-weight: 400;
+}
+
+/* === BUTTONS === */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 20px;
+  padding: 16px 28px;
+  color: #fff;
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(0.9rem, 3vw, 1rem);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  text-align: center;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:hover {
+  background: rgba(255, 255, 255, 0.25);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+.btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.btn-primary {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  padding: 18px 36px;
+  font-size: clamp(1rem, 3.5vw, 1.1rem);
+  border-radius: 24px;
+}
+
+/* === ANSWER BUTTONS === */
+.answers-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.answers-grid.cols-2 {
+  grid-template-columns: 1fr 1fr;
+}
+
+.answer-btn {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  padding: 16px 14px;
+  color: #fff;
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(0.82rem, 2.8vw, 0.95rem);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+  text-align: center;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.answer-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.answer-btn:active {
+  transform: scale(0.96);
+}
+
+.answer-btn.correct {
+  background: rgba(100, 220, 140, 0.3);
+  border-color: rgba(100, 220, 140, 0.6);
+}
+
+.answer-btn.wrong {
+  animation: shake 0.5s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+/* === HINT === */
+.hint {
+  margin-top: 14px;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.7);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.hint.visible {
+  opacity: 1;
+}
+
+/* === CODE DISPLAY === */
+.code-display {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin: 24px 0;
+}
+
+.code-slot {
+  width: 56px;
+  height: 68px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #fff;
+  transition: all 0.3s ease;
+}
+
+.code-slot.filled {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 20px rgba(255, 215, 100, 0.2);
+}
+
+.code-slot.active {
+  border-color: rgba(255, 215, 100, 0.6);
+  box-shadow: 0 0 15px rgba(255, 215, 100, 0.3);
+}
+
+.code-slot.error {
+  animation: shake 0.5s ease;
+  border-color: rgba(255, 100, 100, 0.6);
+}
+
+/* === KEYPAD === */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  max-width: 280px;
+  margin: 0 auto;
+}
+
+.key-btn {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 18px;
+  padding: 16px;
+  color: #fff;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.key-btn:active {
+  transform: scale(0.93);
+}
+
+.key-btn.reset {
+  background: rgba(255, 100, 100, 0.15);
+  border-color: rgba(255, 100, 100, 0.3);
+}
+
+/* === ESCAPE BUTTON (Stage 4) === */
+.escape-btn {
+  position: relative;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.escape-btn.flying {
+  position: fixed;
+  z-index: 9999;
+  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  white-space: nowrap;
+  padding: 14px 20px;
+  font-size: clamp(0.75rem, 2.5vw, 0.9rem);
+}
+
+.escape-btn.surrendered {
+  background: linear-gradient(135deg, rgba(255, 200, 150, 0.3), rgba(255, 150, 180, 0.3)) !important;
+  border-color: rgba(255, 200, 150, 0.5) !important;
+  box-shadow: 0 0 30px rgba(255, 200, 100, 0.3), 0 0 60px rgba(255, 150, 180, 0.2) !important;
+  animation: glowPulse 2s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 30px rgba(255, 200, 100, 0.3), 0 0 60px rgba(255, 150, 180, 0.2); }
+  50% { box-shadow: 0 0 40px rgba(255, 200, 100, 0.5), 0 0 80px rgba(255, 150, 180, 0.3); }
+}
+
+/* === GIFT BOX === */
+.gift-box-container {
+  position: relative;
+  width: 200px;
+  height: 220px;
+  margin: 30px auto;
+  cursor: pointer;
+  animation: floatBox 3s ease-in-out infinite;
+}
+
+@keyframes floatBox {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.gift-box {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.box-body {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 160px;
+  height: 130px;
+  background: linear-gradient(145deg, #8b1a2d, #6b1520);
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+
+.box-body::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 100%;
+  background: linear-gradient(180deg, #d4a843, #b8922e);
+}
+
+.box-lid {
+  position: absolute;
+  bottom: 125px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 172px;
+  height: 40px;
+  background: linear-gradient(145deg, #9b2035, #7a1828);
+  border-radius: 8px 8px 4px 4px;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.15);
+  transition: transform 0.6s ease;
+  transform-origin: bottom center;
+}
+
+.box-lid::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 100%;
+  background: linear-gradient(180deg, #d4a843, #b8922e);
+}
+
+.box-bow {
+  position: absolute;
+  bottom: 155px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 35px;
+  transition: transform 0.6s ease;
+}
+
+.bow-loop {
+  position: absolute;
+  width: 28px;
+  height: 22px;
+  background: linear-gradient(145deg, #d4a843, #c49a35);
+  border-radius: 50% 50% 50% 50%;
+  top: 5px;
+}
+
+.bow-loop.left {
+  left: 2px;
+  transform: rotate(-20deg);
+}
+
+.bow-loop.right {
+  right: 2px;
+  transform: rotate(20deg);
+}
+
+.bow-center {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: linear-gradient(145deg, #e0b84d, #c49a35);
+  border-radius: 50%;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.gift-box-container.opening .box-lid {
+  transform: translateX(-50%) rotateX(-20deg) translateY(-10px);
+}
+
+.gift-box-container.opening .box-bow {
+  transform: translateX(-50%) translateY(-15px) rotateX(-20deg);
+}
+
+.glow-inside {
+  position: absolute;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 40px;
+  background: radial-gradient(ellipse, rgba(255, 220, 150, 0.8), transparent);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  border-radius: 50%;
+}
+
+.gift-box-container.opening .glow-inside {
+  opacity: 1;
+}
+
+.iphone-peek {
+  position: absolute;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 65px;
+  height: 85px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  overflow: hidden;
+  clip-path: inset(0 0 75% 0);
+}
+
+.iphone-peek img, .iphone-peek svg {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.gift-box-container.opening .iphone-peek {
+  opacity: 1;
+}
+
+.open-hint-btn {
+  margin-top: 16px;
+  animation: pulseHint 2s ease-in-out infinite;
+}
+
+@keyframes pulseHint {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.03); opacity: 0.85; }
+}
+
+/* === FLASH OVERLAY === */
+#flash-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: #fffdf5;
+  z-index: 10000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+#flash-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* === FINAL SCREEN === */
+#screen-final {
+  background: linear-gradient(180deg, #fefcf9, #f8f4ef);
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 10001;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: 30px;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+
+#screen-final.visible {
+  display: flex;
+  opacity: 1;
+}
+
+#screen-final h1 {
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  color: #3a2a1a;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+#screen-final p {
+  font-size: clamp(0.95rem, 3.2vw, 1.1rem);
+  color: #5a4a3a;
+  text-align: center;
+  line-height: 1.7;
+  max-width: 420px;
+  margin-bottom: 12px;
+}
+
+#screen-final .subtle {
+  font-size: clamp(0.8rem, 2.8vw, 0.9rem);
+  color: rgba(90, 74, 58, 0.5);
+  margin-top: 20px;
+}
+
+#final-snow-canvas {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 400px) {
+  .glass-card {
+    padding: 24px 18px;
+    border-radius: 24px;
+  }
+
+  .code-slot {
+    width: 48px;
+    height: 58px;
+    font-size: 1.5rem;
+  }
+
+  .keypad {
+    gap: 8px;
+  }
+
+  .key-btn {
+    padding: 14px;
+    font-size: 1.1rem;
+  }
+
+  .gift-box-container {
+    width: 160px;
+    height: 180px;
+  }
+
+  .box-body {
+    width: 130px;
+    height: 105px;
+  }
+
+  .box-lid {
+    width: 142px;
+    height: 34px;
+    bottom: 100px;
+  }
+
+  .box-bow {
+    bottom: 126px;
+  }
+}
+
+@media (min-width: 768px) {
+  .answers-grid.cols-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+</style>
 </head>
-<body class="theme-intro">
-    <!-- Bokeh background -->
-    <div class="bokeh-container" id="bokehContainer"></div>
+<body>
 
-    <!-- Snow canvas -->
-    <canvas id="snowCanvas"></canvas>
+<!-- Background Layer -->
+<div id="bg-layer">
+  <div id="bg-gradient"></div>
+  <div id="bg-svg-container"></div>
+</div>
 
-    <!-- Flash overlay -->
-    <div class="flash-overlay" id="flashOverlay"></div>
+<!-- Snow Canvas -->
+<canvas id="snow-canvas"></canvas>
 
-    <!-- Main quest container -->
-    <div class="quest-container">
-        <!-- Screen 0: Intro -->
-        <div class="glass-card active" id="screen-intro">
-            <h1>Секретная посылка с Северного полюса 🎄</h1>
-            <p>На твоё имя прибыл особый новогодний груз, но система безопасности Деда Мороза заблокировала его 4-значным шифром. Чтобы открыть сейф, пройди 4 небольших испытания. За каждый верный ответ система выдаст одну цифру кода — обязательно запомни или запиши их по порядку, в конце они понадобятся для взлома замка!</p>
-            <button class="glass-btn primary" onclick="startQuest()">Начать взлом ✨</button>
-        </div>
+<!-- Flash Overlay -->
+<div id="flash-overlay"></div>
 
-        <!-- Screen 1: Stage 1 -->
-        <div class="glass-card" id="screen-stage1">
-            <p class="question">До Нового года остаётся ровно 10 секунд. На тумбочке лежат 3 мандарина и 2 бенгальских огня. Что ты зажжёшь первым?</p>
-            <button class="glass-btn" onclick="checkAnswer(1, 0)">Бенгальский огонь</button>
-            <button class="glass-btn" onclick="checkAnswer(1, 1)">Гирлянду</button>
-            <button class="glass-btn" onclick="checkAnswer(1, 2)">Спичку или зажигалку</button>
-            <button class="glass-btn" onclick="checkAnswer(1, 3)">Мандарин</button>
-            <div class="hint-msg" id="hint-stage1">Подумай внимательнее 😉</div>
-        </div>
+<!-- Main App -->
+<div id="app">
 
-        <!-- Screen 2: Stage 2 - Choice -->
-        <div class="glass-card" id="screen-stage2-choice">
-            <h1>Выбери направление шифра:</h1>
-            <div class="choice-btns">
-                <button class="glass-btn" onclick="selectStage2('movie')">Кино</button>
-                <button class="glass-btn" onclick="selectStage2('calendar')">Календарь</button>
-            </div>
-        </div>
-
-        <!-- Screen 2: Stage 2 - Movie -->
-        <div class="glass-card" id="screen-stage2-movie">
-            <p class="question">Угадай культовый зимний фильм по 4 эмодзи: 👦🏠😱🎄</p>
-            <button class="glass-btn" onclick="checkAnswer(2, 0)">Один дома</button>
-            <button class="glass-btn" onclick="checkAnswer(2, 1)">Гринч</button>
-            <button class="glass-btn" onclick="checkAnswer(2, 2)">Эльф</button>
-            <button class="glass-btn" onclick="checkAnswer(2, 3)">Ирония судьбы</button>
-            <div class="hint-msg" id="hint-stage2-movie">Подумай внимательнее 😉</div>
-        </div>
-
-        <!-- Screen 2: Stage 2 - Calendar -->
-        <div class="glass-card" id="screen-stage2-calendar">
-            <p class="question">В каком месяце люди меньше всего спят и меньше всего сидят в телефоне, хотя по погоде он похож на соседние?</p>
-            <button class="glass-btn" onclick="checkAnswer(2, 0)">Январь</button>
-            <button class="glass-btn" onclick="checkAnswer(2, 1)">Февраль</button>
-            <button class="glass-btn" onclick="checkAnswer(2, 2)">Декабрь</button>
-            <button class="glass-btn" onclick="checkAnswer(2, 3)">Март</button>
-            <div class="hint-msg" id="hint-stage2-calendar">Подумай внимательнее 😉</div>
-        </div>
-
-        <!-- Screen 3: Stage 3 -->
-        <div class="glass-card" id="screen-stage3">
-            <p class="question">Проверка на внимательность: сколько раз в году на электронных часах можно увидеть красивое время 23:59?</p>
-            <button class="glass-btn" onclick="checkAnswer(3, 0)">1 раз (в новогоднюю ночь)</button>
-            <button class="glass-btn" onclick="checkAnswer(3, 1)">12 раз</button>
-            <button class="glass-btn" onclick="checkAnswer(3, 2)">365 раз</button>
-            <button class="glass-btn" onclick="checkAnswer(3, 3)">24 раза</button>
-            <div class="hint-msg" id="hint-stage3">Подумай внимательнее 😉</div>
-        </div>
-
-        <!-- Screen 4: Stage 4 -->
-        <div class="glass-card" id="screen-stage4">
-            <p class="question">Финальная проверка личности! Система должна убедиться, что подарок получает нужный человек: кто самая красивая девушка, которая прямо сейчас проходит этот квест?</p>
-            <button class="glass-btn" onclick="checkAnswer(4, 0)">Конечно я ✨</button>
-            <button class="glass-btn runaway-btn" id="runawayBtn" onmouseenter="runAway()" ontouchstart="runAwayTouch(event)">Не я</button>
-            <div class="hint-msg" id="hint-stage4">Подумай внимательнее 😉</div>
-        </div>
-
-        <!-- Digit reveal screen -->
-        <div class="glass-card digit-reveal" id="screen-digit">
-            <h1>Верно! ✨</h1>
-            <div class="digit-label" id="digitLabel">Твоя 1-я цифра кода:</div>
-            <div class="digit-big" id="digitValue">?</div>
-            <p class="digit-hint">Обязательно запомни или запиши её!</p>
-            <button class="glass-btn primary" id="digitNextBtn" onclick="goNextStage()">Дальше →</button>
-        </div>
-
-        <!-- Screen 5: Safe -->
-        <div class="glass-card safe-container" id="screen-safe">
-            <h1>Введи 4-значный код 🔐</h1>
-            <div class="safe-digits" id="safeDigits">
-                <div class="safe-digit-box" id="sd0"></div>
-                <div class="safe-digit-box" id="sd1"></div>
-                <div class="safe-digit-box" id="sd2"></div>
-                <div class="safe-digit-box" id="sd3"></div>
-            </div>
-            <div class="keypad">
-                <button class="key-btn" onclick="pressKey('1')">1</button>
-                <button class="key-btn" onclick="pressKey('2')">2</button>
-                <button class="key-btn" onclick="pressKey('3')">3</button>
-                <button class="key-btn" onclick="pressKey('4')">4</button>
-                <button class="key-btn" onclick="pressKey('5')">5</button>
-                <button class="key-btn" onclick="pressKey('6')">6</button>
-                <button class="key-btn" onclick="pressKey('7')">7</button>
-                <button class="key-btn" onclick="pressKey('8')">8</button>
-                <button class="key-btn" onclick="pressKey('9')">9</button>
-                <button class="key-btn clear-btn" onclick="pressClear()">C</button>
-                <button class="key-btn" onclick="pressKey('0')">0</button>
-                <button class="key-btn" style="visibility:hidden;"></button>
-            </div>
-            <div class="safe-error-msg" id="safeError">Неверный шифр, проверь свои записи 😉</div>
-        </div>
-
-        <!-- Screen 6: Box -->
-        <div class="glass-card box-screen" id="screen-box">
-            <h2>Ты взломала новогодний сейф! 🎄✨</h2>
-            <div class="gift-box-wrapper" id="giftBoxWrapper" onclick="openBox()">
-                <svg id="giftBoxSvg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Box body -->
-                    <rect x="30" y="90" width="140" height="90" rx="8" fill="#8b2252" stroke="#a0306a" stroke-width="2"/>
-                    <!-- Vertical ribbon on body -->
-                    <rect x="90" y="90" width="20" height="90" fill="#d4a843" opacity="0.8"/>
-                    <!-- Lid -->
-                    <g class="box-lid" id="boxLid">
-                        <rect x="25" y="65" width="150" height="30" rx="6" fill="#a0306a" stroke="#b84080" stroke-width="2"/>
-                        <!-- Horizontal ribbon on lid -->
-                        <rect x="25" y="73" width="150" height="14" fill="#d4a843" opacity="0.8"/>
-                        <!-- Bow -->
-                        <ellipse cx="100" cy="60" rx="22" ry="14" fill="#d4a843" opacity="0.9"/>
-                        <ellipse cx="82" cy="55" rx="14" ry="10" fill="#e8c050" opacity="0.8" transform="rotate(-20, 82, 55)"/>
-                        <ellipse cx="118" cy="55" rx="14" ry="10" fill="#e8c050" opacity="0.8" transform="rotate(20, 118, 55)"/>
-                        <circle cx="100" cy="60" r="6" fill="#c49530"/>
-                    </g>
-                    <!-- Light beam (hidden initially) -->
-                    <g id="lightBeamSvg" opacity="0">
-                        <ellipse cx="100" cy="85" rx="40" ry="8" fill="rgba(255,255,240,0.5)"/>
-                    </g>
-                </svg>
-                <!-- Phone peek element -->
-                <div class="phone-peek" id="phonePeek">
-                    <svg viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg">
-                        <!-- Phone top edge -->
-                        <rect x="5" y="5" width="50" height="25" rx="4" fill="#e8e8ec" stroke="#c0c0c8" stroke-width="1"/>
-                        <!-- Silver frame top -->
-                        <rect x="5" y="5" width="50" height="4" rx="2" fill="#d0d0d8"/>
-                        <!-- White glass top -->
-                        <rect x="7" y="7" width="46" height="20" rx="3" fill="#f5f5f8"/>
-                        <!-- Camera -->
-                        <circle cx="22" cy="15" r="4" fill="#2a2a35" stroke="#888" stroke-width="0.5"/>
-                        <circle cx="22" cy="15" r="2" fill="#1a1a25"/>
-                        <!-- Flash -->
-                        <circle cx="32" cy="15" r="2.5" fill="#f0e8c0" stroke="#ccc" stroke-width="0.3"/>
-                    </svg>
-                </div>
-                <div class="light-beam" id="lightBeam"></div>
-            </div>
-            <button class="open-hint-btn" onclick="openBox()">Нажми на коробку, чтобы открыть 👆</button>
-        </div>
-
-        <!-- Screen 7: Final -->
-        <div class="glass-card final-card final-screen" id="screen-final">
-            <h1>С Новым годом! ✨🎄</h1>
-            <p>Твой настоящий подарок уже ждёт тебя совсем рядом — самое время открыть его вживую!</p>
-            <p class="easter-egg">Успела заметить, что мелькнуло в коробке? 😉</p>
-        </div>
+  <!-- Screen 0: Intro -->
+  <div class="screen active" id="screen-intro">
+    <div class="glass-card">
+      <h1>Секретная посылка с Северного полюса 🎄</h1>
+      <p>На твоё имя прибыл особый новогодний груз, но система безопасности Деда Мороза заблокировала его 4-значным шифром. Чтобы открыть сейф, пройди 4 небольших испытания. За каждый верный ответ система выдаст одну цифру кода — обязательно запомни или запиши их по порядку, в конце они понадобятся для взлома замка!</p>
+      <button class="btn btn-primary" onclick="startQuest()">Начать взлом ✨</button>
     </div>
+  </div>
 
-    <script>
-        // ===== CODE GENERATION =====
-        let secretCode = '';
-        let currentStage = 0;
-        let stage2Choice = '';
-        let safeInput = '';
+  <!-- Screen 1: Stage 1 -->
+  <div class="screen" id="screen-stage1">
+    <div class="glass-card">
+      <h2>🍊 Этап 1: Новогодний стол</h2>
+      <p>До Нового года остаётся ровно 10 секунд. На тумбочке лежат 3 мандарина и 2 бенгальских огня. Что ты зажжёшь первым?</p>
+      <div class="answers-grid">
+        <button class="answer-btn" onclick="checkAnswer(1, this, false)">Бенгальский огонь</button>
+        <button class="answer-btn" onclick="checkAnswer(1, this, false)">Гирлянду</button>
+        <button class="answer-btn" onclick="checkAnswer(1, this, true)">Спичку или зажигалку</button>
+        <button class="answer-btn" onclick="checkAnswer(1, this, false)">Мандарин</button>
+      </div>
+      <div class="hint" id="hint-1">Подумай внимательнее 😉</div>
+    </div>
+  </div>
 
-        function generateCode() {
-            let digits = [];
-            while (digits.length < 4) {
-                let d = Math.floor(Math.random() * 10);
-                // Avoid consecutive repeating digits
-                if (digits.length === 0 || digits[digits.length - 1] !== d) {
-                    digits.push(d);
-                }
-            }
-            // Make sure it's not a sequential pattern like 1234 or 0000
-            let code = digits.join('');
-            if (code === '1234' || code === '0000' || code === '4321') {
-                return generateCode();
-            }
-            return code;
-        }
+  <!-- Screen 2: Stage 2 -->
+  <div class="screen" id="screen-stage2">
+    <div class="glass-card">
+      <h2>🎬 Этап 2: Зимняя ночь</h2>
+      <p style="margin-bottom: 12px;">Выбери направление шифра:</p>
+      <div class="answers-grid cols-2">
+        <button class="btn" onclick="selectTopic('movies')">Кино</button>
+        <button class="btn" onclick="selectTopic('calendar')">Календарь</button>
+      </div>
+    </div>
+  </div>
 
-        secretCode = generateCode();
+  <!-- Screen 2a: Stage 2 Question (Movies) -->
+  <div class="screen" id="screen-stage2-movies">
+    <div class="glass-card">
+      <h2>🎬 Угадай фильм</h2>
+      <p>Угадай культовый зимний фильм по 4 эмодзи:<br><strong style="font-size:1.8em;">👦🏠😱🎄</strong></p>
+      <div class="answers-grid">
+        <button class="answer-btn" onclick="checkAnswer(2, this, true)">Один дома</button>
+        <button class="answer-btn" onclick="checkAnswer(2, this, false)">Гринч</button>
+        <button class="answer-btn" onclick="checkAnswer(2, this, false)">Эльф</button>
+        <button class="answer-btn" onclick="checkAnswer(2, this, false)">Ирония судьбы</button>
+      </div>
+      <div class="hint" id="hint-2">Подумай внимательнее 😉</div>
+    </div>
+  </div>
 
-        // ===== BOKEH BACKGROUND =====
-        function createBokeh() {
-            const container = document.getElementById('bokehContainer');
-            const colors = [
-                'rgba(255, 200, 100, 0.3)',
-                'rgba(200, 150, 255, 0.2)',
-                'rgba(100, 200, 255, 0.2)',
-                'rgba(255, 150, 180, 0.2)',
-                'rgba(255, 220, 150, 0.25)'
-            ];
+  <!-- Screen 2b: Stage 2 Question (Calendar) -->
+  <div class="screen" id="screen-stage2-calendar">
+    <div class="glass-card">
+      <h2>📅 Календарная загадка</h2>
+      <p>В каком месяце люди меньше всего спят и меньше всего сидят в телефоне, хотя по погоде он похож на соседние?</p>
+      <div class="answers-grid">
+        <button class="answer-btn" onclick="checkAnswer(2, this, false)">Январь</button>
+        <button class="answer-btn" onclick="checkAnswer(2, this, true)">Февраль</button>
+        <button class="answer-btn" onclick="checkAnswer(2, this, false)">Декабрь</button>
+        <button class="answer-btn" onclick="checkAnswer(2, this, false)">Март</button>
+      </div>
+      <div class="hint" id="hint-2b">Подумай внимательнее 😉</div>
+    </div>
+  </div>
 
-            for (let i = 0; i < 8; i++) {
-                const circle = document.createElement('div');
-                circle.className = 'bokeh-circle';
-                const size = 80 + Math.random() * 150;
-                circle.style.width = size + 'px';
-                circle.style.height = size + 'px';
-                circle.style.left = Math.random() * 100 + '%';
-                circle.style.top = Math.random() * 100 + '%';
-                circle.style.background = colors[Math.floor(Math.random() * colors.length)];
-                circle.style.animationDelay = Math.random() * 5 + 's';
-                circle.style.animationDuration = (6 + Math.random() * 6) + 's';
-                container.appendChild(circle);
-            }
-        }
-        createBokeh();
+  <!-- Screen 3: Stage 3 -->
+  <div class="screen" id="screen-stage3">
+    <div class="glass-card">
+      <h2>❄️ Этап 3: Ледяной шифр</h2>
+      <p>Проверка на внимательность: сколько раз в году на электронных часах можно увидеть красивое время 23:59?</p>
+      <div class="answers-grid">
+        <button class="answer-btn" onclick="checkAnswer(3, this, false)">1 раз (в новогоднюю ночь)</button>
+        <button class="answer-btn" onclick="checkAnswer(3, this, false)">12 раз</button>
+        <button class="answer-btn" onclick="checkAnswer(3, this, true)">365 раз</button>
+        <button class="answer-btn" onclick="checkAnswer(3, this, false)">24 раза</button>
+      </div>
+      <div class="hint" id="hint-3">Подумай внимательнее 😉</div>
+    </div>
+  </div>
 
-        // ===== SNOWFLAKES =====
-        const snowCanvas = document.getElementById('snowCanvas');
-        const ctx = snowCanvas.getContext('2d');
-        let snowflakes = [];
+  <!-- Screen 4: Stage 4 -->
+  <div class="screen" id="screen-stage4">
+    <div class="glass-card">
+      <h2>👑 Этап 4: Финальная проверка</h2>
+      <p>Финальная проверка личности! Система должна убедиться, что подарок получает нужный человек: <strong>кто самая красивая девушка, которая прямо сейчас проходит этот квест?</strong></p>
+      <div class="answers-grid cols-2" id="stage4-grid">
+        <button class="answer-btn" onclick="checkAnswer(4, this, true)">Конечно я ✨</button>
+        <button class="answer-btn" onclick="checkAnswer(4, this, true)">Естественно я 💅</button>
+        <button class="answer-btn" onclick="checkAnswer(4, this, true)">А кто же ещё? 👑</button>
+        <button class="answer-btn escape-btn" id="escape-btn" onclick="handleEscapeClick()">Не я</button>
+      </div>
+      <div class="hint" id="hint-4">Подумай внимательнее 😉</div>
+    </div>
+  </div>
 
-        function resizeCanvas() {
-            snowCanvas.width = window.innerWidth;
-            snowCanvas.height = window.innerHeight;
-        }
-        resizeCanvas();
-        window.addEventListener('resize', resizeCanvas);
+  <!-- Screen: Code Reveal Modal -->
+  <div class="screen" id="screen-code-reveal">
+    <div class="glass-card">
+      <h2>Верно! ✨</h2>
+      <p style="font-size: 1.1rem; margin-bottom: 8px;">Твоя <strong id="digit-position">1</strong>-я цифра кода:</p>
+      <div style="font-size: 3.5rem; font-weight: 800; margin: 16px 0; color: #ffd760;" id="revealed-digit">?</div>
+      <p style="font-size: 0.85rem; opacity: 0.7;">Обязательно запомни или запиши её!</p>
+      <button class="btn btn-primary" id="next-stage-btn" onclick="goNextStage()" style="margin-top: 20px;">Дальше →</button>
+    </div>
+  </div>
 
-        function createSnowflakes() {
-            snowflakes = [];
-            const count = Math.min(60, Math.floor(window.innerWidth / 15));
-            for (let i = 0; i < count; i++) {
-                snowflakes.push({
-                    x: Math.random() * snowCanvas.width,
-                    y: Math.random() * snowCanvas.height,
-                    r: 1 + Math.random() * 2.5,
-                    speed: 0.3 + Math.random() * 0.8,
-                    wind: -0.2 + Math.random() * 0.4,
-                    opacity: 0.3 + Math.random() * 0.5
-                });
-            }
-        }
-        createSnowflakes();
+  <!-- Screen 5: Safe / Keypad -->
+  <div class="screen" id="screen-safe">
+    <div class="glass-card">
+      <h2>🔐 Новогодний сейф</h2>
+      <p>Введи 4-значный код, который ты собрала:</p>
+      <div class="code-display">
+        <div class="code-slot" id="slot-0"></div>
+        <div class="code-slot" id="slot-1"></div>
+        <div class="code-slot" id="slot-2"></div>
+        <div class="code-slot" id="slot-3"></div>
+      </div>
+      <div class="keypad">
+        <button class="key-btn" onclick="pressKey('1')">1</button>
+        <button class="key-btn" onclick="pressKey('2')">2</button>
+        <button class="key-btn" onclick="pressKey('3')">3</button>
+        <button class="key-btn" onclick="pressKey('4')">4</button>
+        <button class="key-btn" onclick="pressKey('5')">5</button>
+        <button class="key-btn" onclick="pressKey('6')">6</button>
+        <button class="key-btn" onclick="pressKey('7')">7</button>
+        <button class="key-btn" onclick="pressKey('8')">8</button>
+        <button class="key-btn" onclick="pressKey('9')">9</button>
+        <button class="key-btn reset" onclick="pressKey('C')">C</button>
+        <button class="key-btn" onclick="pressKey('0')">0</button>
+        <button class="key-btn" style="visibility:hidden;"></button>
+      </div>
+      <div class="hint" id="hint-safe">Неверный шифр, проверь свои записи 😉</div>
+    </div>
+  </div>
 
-        function animateSnow() {
-            ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-            snowflakes.forEach(f => {
-                ctx.beginPath();
-                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
-                ctx.fill();
-                f.y += f.speed;
-                f.x += f.wind + Math.sin(f.y * 0.01) * 0.3;
-                if (f.y > snowCanvas.height + 5) {
-                    f.y = -5;
-                    f.x = Math.random() * snowCanvas.width;
-                }
-                if (f.x > snowCanvas.width) f.x = 0;
-                if (f.x < 0) f.x = snowCanvas.width;
-            });
-            requestAnimationFrame(animateSnow);
-        }
-        animateSnow();
+  <!-- Screen 6: Gift Box -->
+  <div class="screen" id="screen-gift">
+    <div class="glass-card">
+      <h1>Ты взломала новогодний сейф! 🎄✨</h1>
+      <div class="gift-box-container" id="gift-box" onclick="openGiftBox()">
+        <div class="gift-box">
+          <div class="glow-inside"></div>
+          <div class="iphone-peek" id="iphone-peek">
+            <img src="iphone.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <svg style="display:none;" viewBox="0 0 80 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2" width="76" height="96" rx="10" fill="#f0f0f0" stroke="#d0d0d0" stroke-width="1.5"/>
+              <rect x="8" y="8" width="64" height="28" rx="5" fill="#fafafa"/>
+              <circle cx="28" cy="22" r="6" fill="#c8c8c8" stroke="#b0b0b0" stroke-width="1"/>
+              <circle cx="28" cy="22" r="3.5" fill="#888"/>
+              <circle cx="28" cy="22" r="1.5" fill="#555"/>
+              <circle cx="52" cy="18" r="3.5" fill="#fff8dc" stroke="#e8d88c" stroke-width="0.5" opacity="0.9"/>
+              <circle cx="52" cy="18" r="1.5" fill="#ffeebb"/>
+              <rect x="18" y="48" width="44" height="2" rx="1" fill="#e0e0e0"/>
+              <text x="40" y="70" text-anchor="middle" font-size="7" fill="#c0c0c0" font-family="sans-serif" font-weight="600">iPhone</text>
+            </svg>
+          </div>
+          <div class="box-body"></div>
+          <div class="box-lid"></div>
+          <div class="box-bow">
+            <div class="bow-loop left"></div>
+            <div class="bow-loop right"></div>
+            <div class="bow-center"></div>
+          </div>
+        </div>
+      </div>
+      <button class="btn open-hint-btn" onclick="openGiftBox()">Нажми на коробку, чтобы открыть 👆</button>
+    </div>
+  </div>
 
-        // ===== SCREEN MANAGEMENT =====
-        function showScreen(id) {
-            document.querySelectorAll('.glass-card').forEach(card => {
-                card.classList.remove('active');
-            });
-            setTimeout(() => {
-                const screen = document.getElementById(id);
-                screen.classList.add('active');
-                screen.classList.add('screen-transition');
-            }, 100);
-        }
+</div>
 
-        function setTheme(theme) {
-            document.body.className = '';
-            document.body.classList.add('theme-' + theme);
-        }
+<!-- Screen 7: Final -->
+<div id="screen-final">
+  <canvas id="final-snow-canvas"></canvas>
+  <div style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;">
+    <div style="position:absolute;top:10%;left:15%;width:6px;height:6px;background:rgba(200,170,80,0.3);border-radius:50%;"></div>
+    <div style="position:absolute;top:20%;right:20%;width:8px;height:8px;background:rgba(200,170,80,0.2);border-radius:50%;"></div>
+    <div style="position:absolute;bottom:30%;left:10%;width:5px;height:5px;background:rgba(200,170,80,0.25);border-radius:50%;"></div>
+    <div style="position:absolute;bottom:15%;right:15%;width:7px;height:7px;background:rgba(200,170,80,0.2);border-radius:50%;"></div>
+    <div style="position:absolute;top:40%;left:8%;width:4px;height:4px;background:rgba(200,170,80,0.3);border-radius:50%;"></div>
+    <div style="position:absolute;top:60%;right:10%;width:6px;height:6px;background:rgba(200,170,80,0.2);border-radius:50%;"></div>
+  </div>
+  <h1>С Новым годом! ✨🎄</h1>
+  <p>Твой настоящий подарок уже ждёт тебя совсем рядом — самое время открыть его вживую!</p>
+  <p class="subtle">Успела заметить, что мелькнуло в коробке? 😉</p>
+</div>
 
-        // ===== QUEST FLOW =====
-        function startQuest() {
-            currentStage = 1;
-            setTheme('stage1');
-            showScreen('screen-stage1');
-        }
+<script>
+// === CODE GENERATION ===
+let secretCode = '';
+let currentDigitIndex = 0;
+let currentStage = 0;
+let escapeAttempts = 0;
+let safeInput = '';
 
-        // Correct answers: stage 1 -> index 2, stage 2 movie -> index 0, stage 2 calendar -> index 1, stage 3 -> index 2, stage 4 -> index 0
-        const correctAnswers = {
-            1: 2,
-            '2-movie': 0,
-            '2-calendar': 1,
-            3: 2,
-            4: 0
-        };
+function generateCode() {
+  let digits = [];
+  while (digits.length < 4) {
+    let d = Math.floor(Math.random() * 10);
+    // Ensure no consecutive duplicates
+    if (digits.length === 0 || digits[digits.length - 1] !== d) {
+      digits.push(d);
+    }
+  }
+  // Ensure not all same (already guaranteed by no-consecutive rule with 4 digits)
+  // Also ensure not sequential like 1234 or 0123
+  secretCode = digits.join('');
+  let isSequential = true;
+  for (let i = 1; i < 4; i++) {
+    if (parseInt(secretCode[i]) !== parseInt(secretCode[i-1]) + 1) {
+      isSequential = false;
+      break;
+    }
+  }
+  if (isSequential || secretCode === '0000' || secretCode === '1234' || secretCode === '4321') {
+    generateCode(); // regenerate
+  }
+}
 
-        function checkAnswer(stage, answerIndex) {
-            let correct;
-            if (stage === 2) {
-                correct = correctAnswers['2-' + stage2Choice];
-            } else {
-                correct = correctAnswers[stage];
-            }
+generateCode();
 
-            if (answerIndex === correct) {
-                showDigit(stage);
-            } else {
-                // Shake wrong answer
-                let screenId;
-                if (stage === 1) screenId = 'screen-stage1';
-                else if (stage === 2) screenId = 'screen-stage2-' + stage2Choice;
-                else if (stage === 3) screenId = 'screen-stage3';
-                else if (stage === 4) screenId = 'screen-stage4';
+// === BACKGROUND THEMES ===
+const themes = {
+  intro: {
+    gradient: 'linear-gradient(135deg, #0a1628 0%, #1a2a5e 40%, #0d1b3e 70%, #0a0f2e 100%)',
+    svg: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="moon" cx="50%" cy="50%"><stop offset="0%" stop-color="#fffde8" stop-opacity="0.9"/><stop offset="100%" stop-color="#fffde8" stop-opacity="0"/></radialGradient>
+        <radialGradient id="glow1"><stop offset="0%" stop-color="#ffd700" stop-opacity="0.6"/><stop offset="100%" stop-color="#ffd700" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="650" cy="100" r="80" fill="url(#moon)"/>
+      <circle cx="650" cy="100" r="35" fill="#fffde8" opacity="0.8"/>
+      <!-- Trees -->
+      <polygon points="100,500 130,350 160,500" fill="#0a2a1a" opacity="0.6"/>
+      <polygon points="180,520 220,320 260,520" fill="#0d3320" opacity="0.5"/>
+      <polygon points="50,530 80,380 110,530" fill="#0a2a1a" opacity="0.4"/>
+      <polygon points="600,510 640,340 680,510" fill="#0d3320" opacity="0.5"/>
+      <polygon points="700,530 730,400 760,530" fill="#0a2a1a" opacity="0.4"/>
+      <!-- Garland lights -->
+      <circle cx="200" cy="200" r="25" fill="url(#glow1)"/>
+      <circle cx="400" cy="150" r="20" fill="url(#glow1)"/>
+      <circle cx="550" cy="250" r="18" fill="url(#glow1)"/>
+      <circle cx="300" cy="350" r="22" fill="url(#glow1)"/>
+      <circle cx="150" cy="300" r="15" fill="url(#glow1)"/>
+      <circle cx="680" cy="180" r="20" fill="url(#glow1)"/>
+    </svg>`
+  },
+  stage1: {
+    gradient: 'linear-gradient(135deg, #2a1a08 0%, #4a2a0a 30%, #3a1f0a 60%, #1a0f05 100%)',
+    svg: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="bokeh1"><stop offset="0%" stop-color="#ffd700" stop-opacity="0.5"/><stop offset="100%" stop-color="#ffa500" stop-opacity="0"/></radialGradient>
+        <radialGradient id="bokeh2"><stop offset="0%" stop-color="#ff8c42" stop-opacity="0.4"/><stop offset="100%" stop-color="#ff6b35" stop-opacity="0"/></radialGradient>
+        <radialGradient id="bokeh3"><stop offset="0%" stop-color="#e8453c" stop-opacity="0.35"/><stop offset="100%" stop-color="#c4332a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="candle"><stop offset="0%" stop-color="#fff5cc" stop-opacity="0.8"/><stop offset="100%" stop-color="#ffd700" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="150" cy="150" r="80" fill="url(#bokeh1)"/>
+      <circle cx="400" cy="100" r="100" fill="url(#bokeh2)"/>
+      <circle cx="650" cy="200" r="70" fill="url(#bokeh1)"/>
+      <circle cx="250" cy="350" r="90" fill="url(#bokeh3)"/>
+      <circle cx="550" cy="400" r="75" fill="url(#bokeh2)"/>
+      <circle cx="100" cy="450" r="60" fill="url(#bokeh1)"/>
+      <circle cx="700" cy="450" r="85" fill="url(#bokeh3)"/>
+      <circle cx="350" cy="500" r="50" fill="url(#candle)"/>
+      <circle cx="500" cy="250" r="55" fill="url(#candle)"/>
+      <circle cx="200" cy="250" r="45" fill="url(#bokeh1)"/>
+    </svg>`
+  },
+  stage2: {
+    gradient: 'linear-gradient(135deg, #0a0a2e 0%, #1a0a3e 30%, #0d1a3a 60%, #050a20 100%)',
+    svg: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="aurora1"><stop offset="0%" stop-color="#00d4aa" stop-opacity="0.4"/><stop offset="100%" stop-color="#00d4aa" stop-opacity="0"/></radialGradient>
+        <radialGradient id="aurora2"><stop offset="0%" stop-color="#6b5ce7" stop-opacity="0.35"/><stop offset="100%" stop-color="#4a3ab5" stop-opacity="0"/></radialGradient>
+        <radialGradient id="aurora3"><stop offset="0%" stop-color="#00b894" stop-opacity="0.3"/><stop offset="100%" stop-color="#00b894" stop-opacity="0"/></radialGradient>
+        <radialGradient id="moonlight"><stop offset="0%" stop-color="#fffde8" stop-opacity="0.7"/><stop offset="100%" stop-color="#fffde8" stop-opacity="0"/></radialGradient>
+      </defs>
+      <!-- Aurora waves -->
+      <ellipse cx="400" cy="200" rx="350" ry="80" fill="url(#aurora1)"/>
+      <ellipse cx="300" cy="250" rx="280" ry="60" fill="url(#aurora2)"/>
+      <ellipse cx="500" cy="180" rx="300" ry="70" fill="url(#aurora3)"/>
+      <ellipse cx="350" cy="300" rx="250" ry="50" fill="url(#aurora1)"/>
+      <!-- Moon -->
+      <circle cx="650" cy="120" r="60" fill="url(#moonlight)"/>
+      <circle cx="660" cy="115" r="28" fill="#fffde8" opacity="0.7"/>
+      <!-- Stars -->
+      <circle cx="100" cy="80" r="2" fill="#fff" opacity="0.6"/>
+      <circle cx="250" cy="50" r="1.5" fill="#fff" opacity="0.5"/>
+      <circle cx="500" cy="70" r="2" fill="#fff" opacity="0.7"/>
+      <circle cx="700" cy="250" r="1.5" fill="#fff" opacity="0.4"/>
+      <circle cx="150" cy="400" r="2" fill="#fff" opacity="0.5"/>
+      <circle cx="600" cy="350" r="1.5" fill="#fff" opacity="0.6"/>
+    </svg>`
+  },
+  stage3: {
+    gradient: 'linear-gradient(135deg, #0a2a2e 0%, #0d3a3e 30%, #0a2530 60%, #051a20 100%)',
+    svg: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="ice1"><stop offset="0%" stop-color="#88e8f0" stop-opacity="0.3"/><stop offset="100%" stop-color="#88e8f0" stop-opacity="0"/></radialGradient>
+        <radialGradient id="ice2"><stop offset="0%" stop-color="#c0e8f0" stop-opacity="0.25"/><stop offset="100%" stop-color="#a0d8e8" stop-opacity="0"/></radialGradient>
+        <linearGradient id="crystal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#b8f0f8" stop-opacity="0.2"/><stop offset="100%" stop-color="#88d8e8" stop-opacity="0.05"/></linearGradient>
+      </defs>
+      <!-- Ice crystals -->
+      <polygon points="200,100 250,200 200,300 150,200" fill="url(#crystal)" stroke="#b8f0f8" stroke-width="0.5" stroke-opacity="0.3"/>
+      <polygon points="500,150 570,280 500,400 430,280" fill="url(#crystal)" stroke="#b8f0f8" stroke-width="0.5" stroke-opacity="0.3"/>
+      <polygon points="650,50 700,150 680,250 620,200 600,100" fill="url(#crystal)" stroke="#b8f0f8" stroke-width="0.5" stroke-opacity="0.2"/>
+      <polygon points="100,350 160,420 130,500 70,450" fill="url(#crystal)" stroke="#b8f0f8" stroke-width="0.5" stroke-opacity="0.2"/>
+      <!-- Glows -->
+      <circle cx="300" cy="200" r="120" fill="url(#ice1)"/>
+      <circle cx="600" cy="350" r="100" fill="url(#ice2)"/>
+      <circle cx="150" cy="450" r="80" fill="url(#ice1)"/>
+      <circle cx="700" cy="150" r="90" fill="url(#ice2)"/>
+    </svg>`
+  },
+  stage4: {
+    gradient: 'linear-gradient(135deg, #2a0a1a 0%, #3a1028 30%, #2d0a20 60%, #1a0510 100%)',
+    svg: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="heart1"><stop offset="0%" stop-color="#ff8fab" stop-opacity="0.35"/><stop offset="100%" stop-color="#ff6b8a" stop-opacity="0"/></radialGradient>
+        <radialGradient id="heart2"><stop offset="0%" stop-color="#ffc8dd" stop-opacity="0.3"/><stop offset="100%" stop-color="#ffb3cc" stop-opacity="0"/></radialGradient>
+        <radialGradient id="goldbokeh"><stop offset="0%" stop-color="#ffd700" stop-opacity="0.3"/><stop offset="100%" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+      </defs>
+      <!-- Hearts -->
+      <circle cx="200" cy="150" r="80" fill="url(#heart1)"/>
+      <circle cx="550" cy="200" r="100" fill="url(#heart2)"/>
+      <circle cx="350" cy="400" r="90" fill="url(#heart1)"/>
+      <circle cx="650" cy="450" r="70" fill="url(#heart2)"/>
+      <circle cx="100" cy="350" r="60" fill="url(#heart1)"/>
+      <!-- Gold bokeh -->
+      <circle cx="400" cy="100" r="50" fill="url(#goldbokeh)"/>
+      <circle cx="250" cy="300" r="45" fill="url(#goldbokeh)"/>
+      <circle cx="700" cy="300" r="55" fill="url(#goldbokeh)"/>
+      <circle cx="500" cy="500" r="40" fill="url(#goldbokeh)"/>
+    </svg>`
+  },
+  safe: {
+    gradient: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 30%, #0f3460 60%, #0a0a1a 100%)',
+    svg: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="safeglow"><stop offset="0%" stop-color="#ffd700" stop-opacity="0.2"/><stop offset="100%" stop-color="#ffd700" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="400" cy="300" r="200" fill="url(#safeglow)"/>
+      <circle cx="200" cy="150" r="100" fill="url(#safeglow)"/>
+      <circle cx="600" cy="450" r="120" fill="url(#safeglow)"/>
+    </svg>`
+  },
+  gift: {
+    gradient: 'linear-gradient(135deg, #1a0a1a 0%, #2a1020 30%, #1a0a20 60%, #0a0510 100%)',
+    svg: `<svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="giftglow"><stop offset="0%" stop-color="#ffd700" stop-opacity="0.25"/><stop offset="100%" stop-color="#ff6b8a" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="400" cy="300" r="250" fill="url(#giftglow)"/>
+      <circle cx="200" cy="200" r="100" fill="url(#giftglow)"/>
+      <circle cx="600" cy="400" r="120" fill="url(#giftglow)"/>
+    </svg>`
+  }
+};
 
-                const buttons = document.querySelectorAll('#' + screenId + ' .glass-btn');
-                buttons[answerIndex].classList.add('wrong');
-                setTimeout(() => {
-                    buttons[answerIndex].classList.remove('wrong');
-                }, 600);
+function setTheme(name) {
+  const theme = themes[name];
+  if (!theme) return;
+  document.getElementById('bg-gradient').style.background = theme.gradient;
+  document.getElementById('bg-svg-container').innerHTML = theme.svg;
+}
 
-                // Show hint
-                let hintId;
-                if (stage === 1) hintId = 'hint-stage1';
-                else if (stage === 2) hintId = 'hint-stage2-' + stage2Choice;
-                else if (stage === 3) hintId = 'hint-stage3';
-                else if (stage === 4) hintId = 'hint-stage4';
+// === SNOWFLAKES ===
+const snowCanvas = document.getElementById('snow-canvas');
+const snowCtx = snowCanvas.getContext('2d');
+let snowflakes = [];
 
-                const hint = document.getElementById(hintId);
-                hint.classList.add('visible');
-                setTimeout(() => hint.classList.remove('visible'), 2000);
-            }
-        }
+function resizeSnowCanvas() {
+  snowCanvas.width = window.innerWidth;
+  snowCanvas.height = window.innerHeight;
+}
 
-        function showDigit(stage) {
-            const digit = secretCode[stage - 1];
-            const ordinal = ['1-я', '2-я', '3-я', '4-я'][stage - 1];
+function createSnowflakes(count = 60) {
+  snowflakes = [];
+  for (let i = 0; i < count; i++) {
+    snowflakes.push({
+      x: Math.random() * snowCanvas.width,
+      y: Math.random() * snowCanvas.height,
+      r: Math.random() * 3 + 1,
+      speed: Math.random() * 1 + 0.3,
+      wind: Math.random() * 0.5 - 0.25,
+      opacity: Math.random() * 0.5 + 0.2
+    });
+  }
+}
 
-            document.getElementById('digitLabel').textContent = `Твоя ${ordinal} цифра кода:`;
-            document.getElementById('digitValue').textContent = digit;
+function animateSnow() {
+  snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+  snowflakes.forEach(f => {
+    snowCtx.beginPath();
+    snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    snowCtx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+    snowCtx.fill();
+    f.y += f.speed;
+    f.x += f.wind + Math.sin(f.y * 0.01) * 0.3;
+    if (f.y > snowCanvas.height) {
+      f.y = -5;
+      f.x = Math.random() * snowCanvas.width;
+    }
+    if (f.x > snowCanvas.width) f.x = 0;
+    if (f.x < 0) f.x = snowCanvas.width;
+  });
+  requestAnimationFrame(animateSnow);
+}
 
-            if (stage === 4) {
-                document.getElementById('digitNextBtn').textContent = 'Перейти к сейфу 🔐';
-            } else {
-                document.getElementById('digitNextBtn').textContent = 'Дальше →';
-            }
+resizeSnowCanvas();
+createSnowflakes();
+animateSnow();
+window.addEventListener('resize', () => {
+  resizeSnowCanvas();
+  createSnowflakes();
+});
 
-            showScreen('screen-digit');
-        }
+// === FINAL SCREEN SNOW ===
+function animateFinalSnow() {
+  const canvas = document.getElementById('final-snow-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  let flakes = [];
+  for (let i = 0; i < 40; i++) {
+    flakes.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 2.5 + 0.5,
+      speed: Math.random() * 0.8 + 0.2,
+      wind: Math.random() * 0.3 - 0.15,
+      opacity: Math.random() * 0.3 + 0.1
+    });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    flakes.forEach(f => {
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(200, 180, 140, ${f.opacity})`;
+      ctx.fill();
+      f.y += f.speed;
+      f.x += f.wind;
+      if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
 
-        function goNextStage() {
-            if (currentStage === 1) {
-                currentStage = 2;
-                setTheme('stage2');
-                showScreen('screen-stage2-choice');
-            } else if (currentStage === 2) {
-                currentStage = 3;
-                setTheme('stage3');
-                showScreen('screen-stage3');
-            } else if (currentStage === 3) {
-                currentStage = 4;
-                setTheme('stage4');
-                showScreen('screen-stage4');
-            } else if (currentStage === 4) {
-                setTheme('safe');
-                showScreen('screen-safe');
-            }
-        }
+// === SCREEN MANAGEMENT ===
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const screen = document.getElementById(id);
+  if (screen) {
+    screen.classList.add('active');
+    screen.style.animation = 'none';
+    screen.offsetHeight; // trigger reflow
+    screen.style.animation = '';
+  }
+}
 
-        // ===== STAGE 2 CHOICE =====
-        function selectStage2(choice) {
-            stage2Choice = choice;
-            if (choice === 'movie') {
-                showScreen('screen-stage2-movie');
-            } else {
-                showScreen('screen-stage2-calendar');
-            }
-        }
+// === QUEST LOGIC ===
+function startQuest() {
+  currentStage = 1;
+  setTheme('stage1');
+  showScreen('screen-stage1');
+}
 
-        // ===== STAGE 4 RUNAWAY BUTTON =====
-        const funnyTexts = ['Ошибка доступа 😜', 'Даже не пытайся', 'Система не верит', 'Жми левую кнопку!'];
-        let funnyIndex = 0;
+function checkAnswer(stage, btn, isCorrect) {
+  if (isCorrect) {
+    btn.classList.add('correct');
+    setTimeout(() => {
+      showDigitReveal(stage);
+    }, 500);
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(() => btn.classList.remove('wrong'), 500);
+    // Show hint
+    const hintId = stage === 2 ? (document.getElementById('screen-stage2-calendar').classList.contains('active') ? 'hint-2b' : 'hint-2') : `hint-${stage}`;
+    const hint = document.getElementById(hintId);
+    if (hint) hint.classList.add('visible');
+  }
+}
 
-        function runAway() {
-            const btn = document.getElementById('runawayBtn');
-            const card = document.getElementById('screen-stage4');
-            const cardRect = card.getBoundingClientRect();
+function showDigitReveal(stage) {
+  const digit = secretCode[stage - 1];
+  document.getElementById('digit-position').textContent = stage;
+  document.getElementById('revealed-digit').textContent = digit;
 
-            // Make it escaped (fixed position)
-            btn.classList.add('escaped');
+  const nextBtn = document.getElementById('next-stage-btn');
+  if (stage === 4) {
+    nextBtn.textContent = 'Перейти к сейфу 🔐';
+  } else {
+    nextBtn.textContent = 'Дальше →';
+  }
 
-            const btnWidth = btn.offsetWidth || 120;
-            const btnHeight = btn.offsetHeight || 48;
+  showScreen('screen-code-reveal');
+}
 
-            const maxX = window.innerWidth - btnWidth - 20;
-            const maxY = window.innerHeight - btnHeight - 20;
+function goNextStage() {
+  currentStage++;
+  if (currentStage === 2) {
+    setTheme('stage2');
+    showScreen('screen-stage2');
+  } else if (currentStage === 3) {
+    setTheme('stage3');
+    showScreen('screen-stage3');
+  } else if (currentStage === 4) {
+    setTheme('stage4');
+    showScreen('screen-stage4');
+    resetEscapeButton();
+  } else if (currentStage === 5) {
+    setTheme('safe');
+    showScreen('screen-safe');
+    safeInput = '';
+    updateSafeDisplay();
+  }
+}
 
-            let newX, newY;
-            let attempts = 0;
-            do {
-                newX = 20 + Math.random() * (maxX - 20);
-                newY = 20 + Math.random() * (maxY - 20);
-                attempts++;
-            } while (
-                attempts < 30 &&
-                newX > cardRect.left - 10 &&
-                newX < cardRect.right - 10 &&
-                newY > cardRect.top - 10 &&
-                newY < cardRect.bottom - 10
-            );
+// === STAGE 2: TOPIC SELECTION ===
+function selectTopic(topic) {
+  if (topic === 'movies') {
+    showScreen('screen-stage2-movies');
+  } else {
+    showScreen('screen-stage2-calendar');
+  }
+}
 
-            btn.style.left = newX + 'px';
-            btn.style.top = newY + 'px';
-            btn.textContent = funnyTexts[funnyIndex % funnyTexts.length];
-            funnyIndex++;
-        }
+// === STAGE 4: ESCAPE BUTTON ===
+function resetEscapeButton() {
+  escapeAttempts = 0;
+  const btn = document.getElementById('escape-btn');
+  btn.textContent = 'Не я';
+  btn.classList.remove('flying', 'surrendered');
+  btn.style.transform = '';
+  btn.style.position = '';
+  btn.style.zIndex = '';
+  btn.style.top = '';
+  btn.style.left = '';
+  btn.style.scale = '';
+}
 
-        function runAwayTouch(e) {
-            e.preventDefault();
-            runAway();
-        }
+function handleEscapeClick() {
+  // If surrendered, count as correct
+  if (escapeAttempts >= 4) {
+    checkAnswer(4, document.getElementById('escape-btn'), true);
+    return;
+  }
+}
 
-        // ===== SAFE / KEYPAD =====
-        function pressKey(digit) {
-            if (safeInput.length >= 4) return;
-            safeInput += digit;
-            updateSafeDisplay();
+function handleEscapeHover(e) {
+  if (escapeAttempts >= 4) return;
+  if (e.type === 'touchstart') e.preventDefault();
+  escapeAttempts++;
 
-            if (safeInput.length === 4) {
-                setTimeout(checkSafeCode, 300);
-            }
-        }
+  const btn = document.getElementById('escape-btn');
+  const rect = btn.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
 
-        function pressClear() {
-            safeInput = '';
-            updateSafeDisplay();
-            document.getElementById('safeError').classList.remove('visible');
-        }
+  // Calculate random position away from current
+  let newX, newY;
+  const margin = 24;
 
-        function updateSafeDisplay() {
-            for (let i = 0; i < 4; i++) {
-                const box = document.getElementById('sd' + i);
-                if (i < safeInput.length) {
-                    box.textContent = safeInput[i];
-                    box.classList.add('filled');
-                } else {
-                    box.textContent = '';
-                    box.classList.remove('filled');
-                }
-            }
-        }
+  if (escapeAttempts === 1) {
+    btn.classList.add('flying');
+    newX = margin + Math.random() * (vw - rect.width - margin * 2);
+    newY = margin + Math.random() * (vh - rect.height - margin * 2);
+    btn.style.left = newX + 'px';
+    btn.style.top = newY + 'px';
+    btn.textContent = 'Ошибка 404: скромность не найдена';
+  } else if (escapeAttempts === 2) {
+    newX = margin + Math.random() * (vw - rect.width - margin * 2);
+    newY = margin + Math.random() * (vh - rect.height - margin * 2);
+    btn.style.left = newX + 'px';
+    btn.style.top = newY + 'px';
+    btn.style.transform = 'scale(0.85)';
+    btn.textContent = 'Система не согласна 😜';
+  } else if (escapeAttempts === 3) {
+    newX = margin + Math.random() * (vw - rect.width - margin * 2);
+    newY = margin + Math.random() * (vh - rect.height - margin * 2);
+    btn.style.left = newX + 'px';
+    btn.style.top = newY + 'px';
+    btn.style.transform = 'scale(0.75)';
+    btn.textContent = 'Даже не пытайся!';
+  } else if (escapeAttempts === 4) {
+    // Surrender
+    btn.classList.remove('flying');
+    btn.classList.add('surrendered');
+    btn.style.position = '';
+    btn.style.left = '';
+    btn.style.top = '';
+    btn.style.transform = 'scale(1)';
+    btn.textContent = 'Ладно, тоже я 💖';
+  }
+}
 
-        function checkSafeCode() {
-            if (safeInput === secretCode) {
-                // Success!
-                setTheme('safe');
-                showScreen('screen-box');
-            } else {
-                // Error
-                document.getElementById('safeError').classList.add('visible');
-                document.querySelectorAll('.safe-digit-box').forEach(box => {
-                    box.classList.add('error');
-                });
-                setTimeout(() => {
-                    document.querySelectorAll('.safe-digit-box').forEach(box => {
-                        box.classList.remove('error');
-                    });
-                    safeInput = '';
-                    updateSafeDisplay();
-                    document.getElementById('safeError').classList.remove('visible');
-                }, 1200);
-            }
-        }
+// Attach events to escape button
+const escapeBtn = document.getElementById('escape-btn');
+escapeBtn.addEventListener('mouseenter', handleEscapeHover);
+escapeBtn.addEventListener('touchstart', function(e) {
+  handleEscapeHover(e);
+}, { passive: false });
 
-        // ===== BOX OPENING =====
-        let boxOpened = false;
+// === SAFE / KEYPAD ===
+function pressKey(key) {
+  if (key === 'C') {
+    safeInput = '';
+  } else {
+    if (safeInput.length < 4) {
+      safeInput += key;
+    }
+  }
+  updateSafeDisplay();
 
-        function openBox() {
-            if (boxOpened) return;
-            boxOpened = true;
+  if (safeInput.length === 4) {
+    setTimeout(checkSafeCode, 300);
+  }
+}
 
-            const lid = document.getElementById('boxLid');
-            const phonePeek = document.getElementById('phonePeek');
-            const lightBeam = document.getElementById('lightBeam');
-            const lightBeamSvg = document.getElementById('lightBeamSvg');
+function updateSafeDisplay() {
+  for (let i = 0; i < 4; i++) {
+    const slot = document.getElementById(`slot-${i}`);
+    slot.textContent = safeInput[i] || '';
+    slot.classList.toggle('filled', !!safeInput[i]);
+    slot.classList.toggle('active', i === safeInput.length);
+  }
+}
 
-            // Step 1: Open lid
-            lid.classList.add('opening');
-            lightBeam.classList.add('visible');
-            lightBeamSvg.setAttribute('opacity', '0.6');
+function checkSafeCode() {
+  if (safeInput === secretCode) {
+    // Success!
+    setTheme('gift');
+    showScreen('screen-gift');
+  } else {
+    // Error
+    const hint = document.getElementById('hint-safe');
+    hint.classList.add('visible');
+    document.querySelectorAll('.code-slot').forEach(s => s.classList.add('error'));
+    setTimeout(() => {
+      document.querySelectorAll('.code-slot').forEach(s => s.classList.remove('error'));
+      safeInput = '';
+      updateSafeDisplay();
+      setTimeout(() => hint.classList.remove('visible'), 2000);
+    }, 800);
+  }
+}
 
-            // Step 2: After 0.4s, show phone peek
-            setTimeout(() => {
-                phonePeek.classList.add('visible');
-            }, 400);
+// === GIFT BOX ===
+let giftOpened = false;
+function openGiftBox() {
+  if (giftOpened) return;
+  giftOpened = true;
 
-            // Step 3: After 0.6-0.8s, trigger flash from flash point
-            setTimeout(() => {
-                // Flash!
-                const flash = document.getElementById('flashOverlay');
-                flash.classList.add('active');
+  const box = document.getElementById('gift-box');
+  box.classList.add('opening');
 
-                // Step 4: After flash, transition to final screen
-                setTimeout(() => {
-                    setTheme('final');
-                    showScreen('screen-final');
-                    // Fade out flash slowly to reveal final
-                    setTimeout(() => {
-                        flash.style.transition = 'opacity 1s ease';
-                        flash.classList.remove('active');
-                    }, 400);
-                }, 600);
-            }, 700);
-        }
+  // After 0.35-0.4 seconds, trigger flash
+  setTimeout(() => {
+    triggerFlash();
+  }, 380);
+}
 
-        // ===== INIT =====
-    </script>
+function triggerFlash() {
+  const flash = document.getElementById('flash-overlay');
+  flash.classList.add('active');
+
+  // After flash, show final screen
+  setTimeout(() => {
+    showFinalScreen();
+  }, 800);
+}
+
+function showFinalScreen() {
+  const finalScreen = document.getElementById('screen-final');
+  finalScreen.style.display = 'flex';
+
+  // Hide main app and other layers
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('bg-layer').style.display = 'none';
+  document.getElementById('snow-canvas').style.display = 'none';
+
+  // Hide flash
+  document.getElementById('flash-overlay').classList.remove('active');
+
+  // Animate in
+  setTimeout(() => {
+    finalScreen.classList.add('visible');
+    animateFinalSnow();
+  }, 100);
+}
+
+// === INIT ===
+setTheme('intro');
+</script>
 </body>
 </html>
