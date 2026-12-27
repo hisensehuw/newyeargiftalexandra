@@ -137,6 +137,19 @@
     font-weight:300;
   }
 
+  .bridge .phrase{
+    display:inline-block;
+    opacity:0;
+    transform:translateY(6px);
+    transition:opacity .95s ease,
+               transform .95s cubic-bezier(.22,1,.36,1);
+  }
+
+  .bridge .phrase.shown{
+    opacity:1;
+    transform:none;
+  }
+
   /* ================= ТАБЛО ================= */
 
   .counter{
@@ -591,9 +604,25 @@
     color:var(--amber-light);
   }
 
+  .field{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .field-label{
+    font-size:10px;
+    font-weight:600;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:rgba(255,217,160,.58);
+    padding-left:4px;
+    line-height:1;
+  }
+
   textarea{
     width:100%;
-    min-height:112px;
+    min-height:96px;
     resize:vertical;
     background:rgba(255,255,255,.04);
     border:1px solid rgba(255,255,255,.1);
@@ -717,13 +746,36 @@
     padding:24px 24px 20px;
   }
 
-  .ticket-text{
+  .ticket-blocks{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+
+  .ticket-block-label{
+    font-size:10px;
+    font-weight:600;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:rgba(255,217,160,.62);
+    margin-bottom:7px;
+    line-height:1;
+  }
+
+  .ticket-block-text{
     font-size:15px;
-    line-height:1.58;
+    line-height:1.55;
     color:var(--ink);
     white-space:pre-wrap;
     word-break:break-word;
     overflow-wrap:anywhere;
+  }
+
+  .ticket-divider{
+    width:78px;
+    height:1px;
+    background:rgba(232,165,88,.24);
+    margin:2px 0;
   }
 
   .ticket-date{
@@ -757,10 +809,12 @@
     .ticket-year{ font-size:21px; }
     .ticket-label{ font-size:8px; letter-spacing:.13em; }
     .ticket-body{ padding:20px 16px 16px; gap:12px; }
-    .ticket-text{ font-size:14px; line-height:1.55; }
+    .ticket-block-text{ font-size:14px; line-height:1.55; }
+    .ticket-block-label{ font-size:9px; letter-spacing:.12em; }
     .ticket-date{ font-size:18px; }
 
     .capsule{ padding:20px 18px; }
+    textarea{ min-height:88px; }
   }
 
   @media (max-width:380px){
@@ -899,7 +953,12 @@
   <section class="screen" id="screen3">
     <div class="screen-inner">
 
-      <p class="bridge">Включай этот трек, открывай коробку и читай письма — все главные слова я оставил там.</p>
+      <p class="bridge" id="bridge">
+        <span class="phrase">Включай этот трек,</span>
+        <span class="phrase">открывай коробку</span>
+        <span class="phrase">и читай письма —</span>
+        <span class="phrase">все главные слова я оставил там.</span>
+      </p>
 
       <div class="player" id="player-second">
         <button class="play-btn" type="button" aria-label="Воспроизвести">▶</button>
@@ -909,9 +968,19 @@
         </div>
       </div>
 
-      <div class="capsule">
+      <div class="capsule reveal" id="capsule">
         <h2>Капсула на <span>2027-й</span></h2>
-        <textarea id="wish" placeholder="Запиши сюда своё главное желание или план на новый год…" spellcheck="false"></textarea>
+
+        <div class="field">
+          <div class="field-label">Главное желание</div>
+          <textarea id="wish1" placeholder="Моё главное желание на 2027-й…" spellcheck="false"></textarea>
+        </div>
+
+        <div class="field">
+          <div class="field-label">Вместе в 2027-м</div>
+          <textarea id="wish2" placeholder="Что мы обязательно сделаем вместе в 2027-м…" spellcheck="false"></textarea>
+        </div>
+
         <button class="btn amber" id="sealBtn" type="button">Запечатать в 2027-й</button>
       </div>
 
@@ -1217,51 +1286,156 @@
   $('#toScreen3').addEventListener('click', function(){ goTo(2); });
 
   /* =========================================================
-     5. ЗАТУХАНИЕ ПЕРВОГО ТРЕКА
+     5. ГАРАНТИРОВАННАЯ ОСТАНОВКА ТРЕКОВ (только один играет)
      ========================================================= */
 
+  var fadeTimer = null;
+  var fadeSafety = null;
   var fadeToken = 0;
 
-  function fadeOutAudio(audio, duration){
-    var myToken = ++fadeToken;
-    var startVolume = audio.volume;
-    var t0 = performance.now();
-
-    function step(now){
-      if (myToken !== fadeToken) return;
-
-      var p = (now - t0) / duration;
-      if (p > 1) p = 1;
-
-      audio.volume = Math.max(0, startVolume * (1 - p));
-
-      if (p < 1) {
-        requestAnimationFrame(step);
-      } else {
-        audio.pause();
-        audio.currentTime = 0;
-        audio.volume = 1;
-      }
-    }
-
-    requestAnimationFrame(step);
+  function cancelFade(){
+    if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
+    if (fadeSafety) { clearTimeout(fadeSafety); fadeSafety = null; }
   }
 
-  function enterFinal(){
-    if (!audio1.paused) {
-      fadeOutAudio(audio1, 900);
+  /* Мгновенная и полная остановка трека:
+     снимает любые интервалы затухания, пауза, сброс громкости. */
+  function hardStopAudio(audio){
+    fadeToken++;          /* инвалидируем все активные затухания */
+    cancelFade();
+
+    try { audio.pause(); } catch(e){}
+    try { audio.currentTime = 0; } catch(e){}
+    audio.volume = 1;
+  }
+
+  /* Плавное затухание, которое ГАРАНТИРОВАННО заканчивается остановкой.
+     Работает на setInterval (а не rAF), поэтому не «зависает» в фоновой вкладке. */
+  function fadeOutAudio(audio, duration){
+    cancelFade();
+
+    var myToken = ++fadeToken;
+    var startVolume = audio.volume;
+    var t0 = Date.now();
+
+    fadeTimer = setInterval(function(){
+      if (myToken !== fadeToken) { cancelFade(); return; }
+
+      var p = (Date.now() - t0) / duration;
+      if (p >= 1) {
+        cancelFade();
+        try { audio.pause(); } catch(e){}
+        try { audio.currentTime = 0; } catch(e){}
+        audio.volume = 1;
+        return;
+      }
+      if (p < 0) p = 0;
+      audio.volume = Math.max(0, startVolume * (1 - p));
+    }, 50);
+
+    /* Страховка: даже если вкладка была свёрнута, трек будет остановлен */
+    fadeSafety = setTimeout(function(){
+      if (myToken !== fadeToken) return;
+      cancelFade();
+      try { audio.pause(); } catch(e){}
+      try { audio.currentTime = 0; } catch(e){}
+      audio.volume = 1;
+    }, duration + 250);
+  }
+
+  /* В один момент времени может играть только ОДИН трек.
+     При запуске любого трека второй жёстко останавливается. */
+  function stopAllOther(activeAudio){
+    var other = (activeAudio === audio1) ? audio2 : audio1;
+
+    hardStopAudio(other);
+
+    if (other === audio1) {
+      playerMain.bar.style.width = '0%';
+      playerMini.bar.style.width = '0%';
+      playerMain.setIcon();
+      playerMini.setIcon();
     } else {
-      audio1.currentTime = 0;
-      audio1.volume = 1;
+      playerSecond.bar.style.width = '0%';
+      playerSecond.setIcon();
+    }
+  }
+
+  audio1.addEventListener('play', function(){ stopAllOther(audio1); });
+  audio2.addEventListener('play', function(){ stopAllOther(audio2); });
+
+  function enterFinal(){
+    /* Первый трек: плавно гасим, но с гарантированной остановкой */
+    if (!audio1.paused) {
+      fadeOutAudio(audio1, 800);
+    } else {
+      hardStopAudio(audio1);
     }
 
-    /* Обновляем полоски первого трека */
     playerMain.bar.style.width = '0%';
     playerMini.bar.style.width = '0%';
+    playerMain.setIcon();
+    playerMini.setIcon();
+
+    startFinalSequence();
   }
 
   /* =========================================================
-     6. КАРТОЧКИ POLAROID
+     6. ПОЯВЛЕНИЕ ТЕКСТА И КАПСУЛЫ НА 3-М ЭКРАНЕ
+     ========================================================= */
+
+  var bridgeStarted = false;
+  var capsuleShown = false;
+  var finalTimers = [];
+
+  function clearFinalTimers(){
+    for (var i = 0; i < finalTimers.length; i++) clearTimeout(finalTimers[i]);
+    finalTimers = [];
+  }
+
+  function flushBridge(){
+    clearFinalTimers();
+    $$('#bridge .phrase').forEach(function(ph){ ph.classList.add('shown'); });
+  }
+
+  function revealCapsule(){
+    if (capsuleShown) return;
+    capsuleShown = true;
+
+    flushBridge();
+
+    var capsule = $('#capsule');
+    capsule.classList.add('shown');
+
+    setTimeout(function(){
+      try { capsule.scrollIntoView({ behavior:'smooth', block:'nearest' }); } catch(e){}
+    }, 700);
+  }
+
+  function startFinalSequence(){
+    if (bridgeStarted) return;
+    bridgeStarted = true;
+
+    var phrases = $$('#bridge .phrase');
+    var FIRST = 400;    /* задержка перед первой фразой */
+    var STEP  = 1500;   /* пауза между фразами */
+
+    phrases.forEach(function(ph, i){
+      finalTimers.push(setTimeout(function(){
+        ph.classList.add('shown');
+      }, FIRST + i * STEP));
+    });
+
+    var lastAt = FIRST + (phrases.length - 1) * STEP;
+    finalTimers.push(setTimeout(revealCapsule, lastAt + 1000));
+  }
+
+  /* Нажатие на Play второго трека сразу показывает капсулу,
+     чтобы пользователь мог спокойно слушать и писать. */
+  audio2.addEventListener('play', function(){ revealCapsule(); });
+
+  /* =========================================================
+     7. КАРТОЧКИ POLAROID
      ========================================================= */
 
   var cards = $$('.card');
@@ -1291,7 +1465,7 @@
   });
 
   /* =========================================================
-     7. МОДАЛЬНОЕ ОКНО
+     8. МОДАЛЬНОЕ ОКНО
      ========================================================= */
 
   var modal = $('#modal');
@@ -1317,7 +1491,7 @@
   });
 
   /* =========================================================
-     8. КАПСУЛА ЖЕЛАНИЙ
+     9. КАПСУЛА ЖЕЛАНИЙ (два поля)
      ========================================================= */
 
   var MONTHS = [
@@ -1329,27 +1503,42 @@
     return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
   }
 
-  var wishInput = $('#wish');
-  var sealBtn   = $('#sealBtn');
+  var wish1 = $('#wish1');
+  var wish2 = $('#wish2');
+  var sealBtn = $('#sealBtn');
   var ticketArea = $('#ticketArea');
 
-  var sealedText = '';
+  var sealedText1 = '';
+  var sealedText2 = '';
   var sealedDate = '';
 
-  sealBtn.addEventListener('click', function(){
-    var value = wishInput.value.replace(/\s+$/, '').replace(/^\s+/, '');
+  function trimValue(v){
+    return String(v).replace(/^\s+|\s+$/g, '');
+  }
 
-    if (!value) {
-      wishInput.classList.remove('shake');
-      /* перезапуск анимации */
-      void wishInput.offsetWidth;
-      wishInput.classList.add('shake');
-      wishInput.focus();
-      setTimeout(function(){ wishInput.classList.remove('shake'); }, 500);
+  function shakeField(el){
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+  }
+
+  sealBtn.addEventListener('click', function(){
+    var v1 = trimValue(wish1.value);
+    var v2 = trimValue(wish2.value);
+
+    if (!v1 && !v2) {
+      shakeField(wish1);
+      shakeField(wish2);
+      wish1.focus();
+      setTimeout(function(){
+        wish1.classList.remove('shake');
+        wish2.classList.remove('shake');
+      }, 520);
       return;
     }
 
-    sealedText = value;
+    sealedText1 = v1;
+    sealedText2 = v2;
     sealedDate = formatDateRu(new Date());
 
     renderTicket();
@@ -1378,15 +1567,41 @@
     var body = document.createElement('div');
     body.className = 'ticket-body';
 
-    var textEl = document.createElement('div');
-    textEl.className = 'ticket-text';
-    textEl.textContent = sealedText;
+    var blocksWrap = document.createElement('div');
+    blocksWrap.className = 'ticket-blocks';
+
+    var items = [];
+    if (sealedText1) items.push({ label: 'Моё главное желание', text: sealedText1 });
+    if (sealedText2) items.push({ label: 'Вместе в 2027-м', text: sealedText2 });
+
+    items.forEach(function(item, idx){
+      if (idx > 0) {
+        var div = document.createElement('div');
+        div.className = 'ticket-divider';
+        blocksWrap.appendChild(div);
+      }
+
+      var blk = document.createElement('div');
+      blk.className = 'ticket-block';
+
+      var lab = document.createElement('div');
+      lab.className = 'ticket-block-label';
+      lab.textContent = item.label;
+
+      var txt = document.createElement('div');
+      txt.className = 'ticket-block-text';
+      txt.textContent = item.text;
+
+      blk.appendChild(lab);
+      blk.appendChild(txt);
+      blocksWrap.appendChild(blk);
+    });
 
     var dateEl = document.createElement('div');
     dateEl.className = 'ticket-date';
     dateEl.textContent = 'Запечатано ' + sealedDate;
 
-    body.appendChild(textEl);
+    body.appendChild(blocksWrap);
     body.appendChild(dateEl);
 
     ticket.appendChild(left);
@@ -1398,17 +1613,16 @@
     dl.className = 'btn';
     dl.textContent = 'Скачать билет (PNG)';
     dl.addEventListener('click', downloadTicket);
-
     ticketArea.appendChild(dl);
 
     /* Плавно подскроллим к билету на маленьких экранах */
     setTimeout(function(){
-      ticket.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      try { ticket.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(e){}
     }, 120);
   }
 
   /* =========================================================
-     9. ГЕНЕРАЦИЯ PNG-БИЛЕТА НА CANVAS
+     10. ГЕНЕРАЦИЯ PNG-БИЛЕТА НА CANVAS
      ========================================================= */
 
   function roundRectPath(ctx, x, y, w, h, r){
@@ -1505,7 +1719,7 @@
       if (line) out.push(line);
     }
 
-    return out;
+    return out.length ? out : [''];
   }
 
   function loadFontsForCanvas(){
@@ -1521,6 +1735,7 @@
       try {
         jobs.push(document.fonts.load('600 30px "Caveat"'));
         jobs.push(document.fonts.load('500 30px "Inter"'));
+        jobs.push(document.fonts.load('600 13px "Inter"'));
         jobs.push(document.fonts.load('700 80px "Inter"'));
       } catch (e) { /* игнорируем */ }
     }
@@ -1528,26 +1743,78 @@
     return Promise.all(jobs).catch(function(){});
   }
 
-  function renderTicketCanvas(text, dateStr){
+  function renderTicketCanvas(text1, text2, dateStr){
     return loadFontsForCanvas().then(function(){
-      var W = 900;
-      var H = 540;
-      var S = 2;
+      var W  = 900;
+      var S  = 2;
+      var LW = 250;
+
+      var padL = 48;
+      var padR = 48;
+      var padTop = 54;
+      var padBottom = 38;
+      var dateH = 54;
+
+      var LABEL_H  = 26;
+      var LABEL_GAP = 12;
+      var BLOCK_GAP = 26;
+      var DIV_H = 1;
+      var BLOCK_GAP2 = 26;
 
       var cv = document.createElement('canvas');
+      var ctx = cv.getContext('2d');
+
+      var blocks = [];
+      if (text1) blocks.push({ label: 'МОЁ ГЛАВНОЕ ЖЕЛАНИЕ', text: text1 });
+      if (text2) blocks.push({ label: 'ВМЕСТЕ В 2027-М', text: text2 });
+      if (!blocks.length) blocks.push({ label: 'ЖЕЛАНИЕ', text: '' });
+
+      var bodyX = LW + padL;
+      var maxW  = W - bodyX - padR;
+
+      var size = 34;
+      var layout = null;
+
+      while (size >= 16) {
+        var lineH = Math.round(size * 1.52);
+        ctx.font = '500 ' + size + 'px "Inter", Arial, sans-serif';
+
+        var linesArr = blocks.map(function(b){
+          return wrapText(ctx, b.text, maxW);
+        });
+
+        var h = padTop;
+        for (var i = 0; i < linesArr.length; i++) {
+          h += LABEL_H + LABEL_GAP + linesArr[i].length * lineH;
+          if (i < linesArr.length - 1) h += BLOCK_GAP + DIV_H + BLOCK_GAP2;
+        }
+        h += dateH + padBottom;
+
+        layout = {
+          size: size,
+          lineH: lineH,
+          lines: linesArr,
+          height: Math.max(540, h)
+        };
+
+        if (layout.height <= 900) break;
+        size -= 2;
+      }
+
+      var H = layout.height;
+
       cv.width  = W * S;
       cv.height = H * S;
 
-      var ctx = cv.getContext('2d');
       ctx.scale(S, S);
 
-      /* внешний фон */
+      /* Внешний фон (совпадает с фоном страницы) */
       ctx.fillStyle = '#07090f';
       ctx.fillRect(0, 0, W, H);
 
       var R = 26;
 
-      /* основной фон билета */
+      /* Основной прямоугольник билета с клипом */
       roundRectPath(ctx, 0, 0, W, H, R);
       ctx.save();
       ctx.clip();
@@ -1558,15 +1825,14 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      /* левая панель */
-      var LW = 250;
+      /* Левая панель */
       var lg = ctx.createLinearGradient(0, 0, LW, H);
       lg.addColorStop(0, 'rgba(232,165,88,0.20)');
       lg.addColorStop(1, 'rgba(232,165,88,0.03)');
       ctx.fillStyle = lg;
       ctx.fillRect(0, 0, LW, H);
 
-      /* перфорация */
+      /* Перфорация */
       ctx.save();
       ctx.setLineDash([9, 9]);
       ctx.lineWidth = 2;
@@ -1577,7 +1843,7 @@
       ctx.stroke();
       ctx.restore();
 
-      /* вырезы по краям */
+      /* Вырезы по краям */
       ctx.fillStyle = '#07090f';
       ctx.beginPath();
       ctx.arc(LW, 0, 20, 0, Math.PI * 2);
@@ -1586,78 +1852,68 @@
       ctx.arc(LW, H, 20, 0, Math.PI * 2);
       ctx.fill();
 
-      /* год */
+      /* Год */
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#ffd9a0';
-      ctx.font = '700 80px "Inter", Arial, sans-serif';
-      ctx.fillText('2027', LW / 2, H / 2 - 34);
+      ctx.font = '700 72px "Inter", Arial, sans-serif';
+      ctx.fillText('2027', LW / 2, H / 2 - 30);
 
-      /* подпись */
+      /* Подпись */
       ctx.fillStyle = 'rgba(232,236,245,0.55)';
-      ctx.font = '500 12px "Inter", Arial, sans-serif';
-      drawSpaced(ctx, 'КАПСУЛА', LW / 2, H / 2 + 26, 3.4);
-      drawSpaced(ctx, 'ЖЕЛАНИЙ', LW / 2, H / 2 + 48, 3.4);
+      ctx.font = '500 11px "Inter", Arial, sans-serif';
+      drawSpaced(ctx, 'КАПСУЛА', LW / 2, H / 2 + 30, 3.2);
+      drawSpaced(ctx, 'ЖЕЛАНИЙ', LW / 2, H / 2 + 50, 3.2);
 
-      /* текст желания */
-      var padL = LW + 48;
-      var padR = 48;
-      var maxW = W - padL - padR;
-      var areaTop = 92;
-      var areaBottom = H - 96;
-      var availH = areaBottom - areaTop;
+      /* Блоки текста */
+      var y = padTop;
 
-      var fontSize = 42;
-      var lines = [];
-      var lineH = 0;
+      for (var bi = 0; bi < blocks.length; bi++) {
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
 
-      while (fontSize >= 16) {
-        ctx.font = '500 ' + fontSize + 'px "Inter", Arial, sans-serif';
-        lines = wrapText(ctx, text, maxW);
-        lineH = fontSize * 1.45;
+        /* Подпись блока */
+        ctx.fillStyle = 'rgba(255,217,160,0.72)';
+        ctx.font = '600 13px "Inter", Arial, sans-serif';
+        ctx.fillText(blocks[bi].label, bodyX, y + 4);
 
-        if (lines.length * lineH <= availH) break;
-        fontSize -= 2;
+        y += LABEL_H + LABEL_GAP;
+
+        /* Текст блока */
+        ctx.fillStyle = '#e8ecf5';
+        ctx.font = '500 ' + layout.size + 'px "Inter", Arial, sans-serif';
+
+        var lines = layout.lines[bi];
+        for (var k = 0; k < lines.length; k++) {
+          ctx.fillText(lines[k], bodyX, y);
+          y += layout.lineH;
+        }
+
+        /* Разделитель между блоками */
+        if (bi < blocks.length - 1) {
+          y += BLOCK_GAP;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(232,165,88,0.24)';
+          ctx.lineWidth = DIV_H;
+          ctx.beginPath();
+          ctx.moveTo(bodyX, y);
+          ctx.lineTo(bodyX + 96, y);
+          ctx.stroke();
+          ctx.restore();
+          y += BLOCK_GAP2;
+        }
       }
 
-      ctx.font = '500 ' + fontSize + 'px "Inter", Arial, sans-serif';
-      lines = wrapText(ctx, text, maxW);
-      lineH = fontSize * 1.45;
-
-      var blockH = lines.length * lineH;
-      var startY = areaTop + Math.max(0, (availH - blockH) / 2);
-
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
-      ctx.fillStyle = '#e8ecf5';
-
-      var y = startY;
-      for (var i = 0; i < lines.length; i++) {
-        ctx.fillText(lines[i], padL, y);
-        y += lineH;
-      }
-
-      /* дата */
+      /* Дата */
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = 'rgba(232,236,245,0.5)';
       ctx.font = '600 30px "Caveat", cursive';
-      ctx.fillText('Запечатано ' + dateStr, W - padR, H - 52);
+      ctx.fillText('Запечатано ' + dateStr, W - padR, H - 44);
 
-      /* декоративная искра */
-      ctx.save();
-      ctx.globalAlpha = 0.35;
-      ctx.strokeStyle = 'rgba(232,165,88,0.5)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(padL, areaBottom + 8);
-      ctx.lineTo(padL + 54, areaBottom + 8);
-      ctx.stroke();
-      ctx.restore();
+      ctx.restore(); /* снимаем клип */
 
-      ctx.restore(); /* снимаем clip */
-
-      /* рамка билета */
+      /* Рамка билета */
       roundRectPath(ctx, 1, 1, W - 2, H - 2, R);
       ctx.lineWidth = 2;
       ctx.strokeStyle = 'rgba(232,165,88,0.32)';
@@ -1668,9 +1924,9 @@
   }
 
   function downloadTicket(){
-    if (!sealedText) return;
+    if (!sealedText1 && !sealedText2) return;
 
-    renderTicketCanvas(sealedText, sealedDate).then(function(canvas){
+    renderTicketCanvas(sealedText1, sealedText2, sealedDate).then(function(canvas){
       var finish = function(blob){
         if (!blob) return;
 
@@ -1701,20 +1957,11 @@
   }
 
   /* =========================================================
-     10. МЕЛОЧИ
+     11. МЕЛОЧИ
      ========================================================= */
 
-  /* Сброс прокрутки при повторном показе экрана */
   window.addEventListener('pageshow', function(){
     screens[currentScreen].scrollTop = 0;
-  });
-
-  /* Небольшая страховка: если браузер не даёт играть аудио,
-     пользователь всё равно может нажать кнопку повторно */
-  audio1.addEventListener('error', function(){
-    if (!started) {
-      /* ничего не делаем — сценарий запустится по клику */
-    }
   });
 
 })();
