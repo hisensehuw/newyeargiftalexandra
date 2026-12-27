@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Секретная доставка с Северного полюса 🎄</title>
+
+<!-- OpenGraph без картинки: мессенджеры не смогут вытащить iphone.png в обложку превью -->
+<meta property="og:title" content="Секретная доставка с Северного полюса 🎄">
+<meta property="og:description" content="Пройди 4 испытания и подбери ключ к новогодней посылке">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
@@ -301,6 +306,7 @@ p{ margin:0 0 14px; line-height:1.55; }
   border:1px solid rgba(255,255,255,0.30);
   box-shadow: 0 18px 40px rgba(0,0,0,0.35), inset 0 0 40px rgba(120,200,240,0.18);
 }
+/* цифра лежит ПОД канвасом; клики/касания сквозь неё проходят */
 .frost-digit{
   position:absolute; inset:0;
   display:flex; align-items:center; justify-content:center;
@@ -309,13 +315,20 @@ p{ margin:0 0 14px; line-height:1.55; }
   color:#eaf7ff;
   text-shadow: 0 0 26px rgba(150,220,255,0.85);
   letter-spacing:0.02em;
+  pointer-events:none;
+  z-index:1;
 }
+/* канвас поверх цифры — его и стираем */
 #frostCanvas{
   display:block;
   width:100%; height:auto;
   touch-action:none;
-  cursor: crosshair;
+  cursor:pointer;
+  position:relative;
+  z-index:5;
   transition: opacity .9s ease;
+  -webkit-user-select:none;
+  user-select:none;
 }
 #frostCanvas.fade-out{ opacity:0; pointer-events:none; }
 
@@ -529,21 +542,29 @@ p{ margin:0 0 14px; line-height:1.55; }
   z-index: 1;
 }
 
-/* 3. Слой 2 — телефон. Прячется за передней стенкой, при открытии выезжает ВВЕРХ */
-.hidden-gift{
+/* 3. Слой 2 — телефон. Картинка задаётся ТОЛЬКО через CSS background-image.
+   В закрытом состоянии полностью скрыт за передней стенкой:
+   высота 132px < высоты коробки 150px, bottom:12px → верх телефона внутри коробки. */
+.gift-phone{
   position: absolute;
-  width: 76px;
-  left: 52px;
-  bottom: 10px;
+  width: 64px;
+  height: 132px;
+  left: 56px;
+  bottom: 12px;
   z-index: 2;
+  background-image: url('iphone.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: top center;
   transform-origin: center bottom;
-  transition: transform 0.25s ease-out;
-  transform: translateY(15px) rotate(12deg);
+  transition: transform 0.45s ease-out;
+  transform: translate(0px, 0px) rotate(10deg);
   pointer-events: none;
   filter: drop-shadow(0 8px 20px rgba(0,0,0,0.5));
 }
-.hidden-gift.out{
-  transform: translate(12px, -42px) rotate(16deg);
+/* при клике выезжает ВЫШЕ: из-под приоткрытой крышки видно ~30% верхушки (камера+вспышка) */
+.gift-phone.out{
+  transform: translate(16px, -58px) rotate(17deg);
 }
 
 /* 4. Слой 3 — передняя стенка коробки с золотой вертикальной лентой */
@@ -586,7 +607,7 @@ p{ margin:0 0 14px; line-height:1.55; }
     0 12px 26px rgba(0,0,0,0.40),
     inset 0 2px 0 rgba(255,255,255,0.18);
   transform-origin: 0% 100%;
-  transition: transform 0.25s ease-out;
+  transition: transform 0.45s ease-out;
 }
 .box-lid::before{
   content: '';
@@ -615,7 +636,7 @@ p{ margin:0 0 14px; line-height:1.55; }
   filter: drop-shadow(0 0 10px rgba(232,200,138,0.55));
 }
 .box-lid.open{
-  transform: rotate(-14deg);
+  transform: rotate(-15deg);
 }
 
 .tap-hint{
@@ -1022,7 +1043,7 @@ body.light-mode #snow{ opacity:0.75; }
       <div class="frost-wrap">
         <div class="frost-window">
           <div class="frost-digit" id="frostDigit">0</div>
-          <canvas id="frostCanvas" width="220" height="130"></canvas>
+          <canvas id="frostCanvas"></canvas>
         </div>
       </div>
       <p class="frost-done" id="frostDone">Запомни или запиши 3-ю цифру!</p>
@@ -1118,8 +1139,8 @@ body.light-mode #snow{ opacity:0.75; }
         <div class="gift-box" id="giftBox">
           <!-- Слой 1: задняя внутренняя стенка -->
           <div class="box-back"></div>
-          <!-- Слой 2: телефон. Прячется за передней стенкой, при открытии выезжает ВВЕРХ -->
-          <img src="iphone.png" alt="gift" class="hidden-gift" id="giftImg">
+          <!-- Слой 2: телефон (картинка задаётся через CSS background-image, без тега <img>) -->
+          <div class="gift-phone" id="giftPhone"></div>
           <!-- Слой 3: передняя стенка с золотой лентой -->
           <div class="box-front"></div>
           <!-- Слой 4: верхняя крышка с бантом -->
@@ -1477,6 +1498,13 @@ body.light-mode #snow{ opacity:0.75; }
     frostDone = false;
     document.getElementById('frostDigit').textContent = CODE[2];
 
+    // ВАЖНО: инициализируем размеры канваса СТРОГО в момент показа этапа,
+    // когда карточка уже видима (display:block) — иначе offsetWidth/offsetHeight = 0.
+    const cssW = Math.max(1, Math.round(frostCanvas.offsetWidth || frostCanvas.clientWidth || 220));
+    const cssH = Math.max(1, Math.round(frostCanvas.offsetHeight || frostCanvas.clientHeight || 130));
+    frostCanvas.width = cssW;
+    frostCanvas.height = cssH;
+
     const w = frostCanvas.width;
     const h = frostCanvas.height;
 
@@ -1604,17 +1632,47 @@ body.light-mode #snow{ opacity:0.75; }
     frostEraseAt(x, y);
   }
 
+  /* Единые Pointer Events для стирания инея.
+     На ПК: pointermove срабатывает и при проводке курсора, и при зажатой ЛКМ.
+     На тач-устройствах: pointermove приходит только при касании пальцем. */
+  frostCanvas.addEventListener('pointerdown', function(e){
+    if (frostDone) return;
+    if (e.cancelable) e.preventDefault();
+    try { frostCanvas.setPointerCapture(e.pointerId); } catch(err){}
+    frostFromEvent(e);
+  });
+
   frostCanvas.addEventListener('pointermove', function(e){
     if (frostDone) return;
     frostFromEvent(e);
   });
-  frostCanvas.addEventListener('pointerdown', function(e){
-    e.preventDefault();
-    if (frostDone) return;
-    frostFromEvent(e);
+
+  frostCanvas.addEventListener('pointerup', function(e){
+    try { frostCanvas.releasePointerCapture(e.pointerId); } catch(err){}
   });
+
+  frostCanvas.addEventListener('pointercancel', function(e){
+    try { frostCanvas.releasePointerCapture(e.pointerId); } catch(err){}
+  });
+
+  frostCanvas.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
+  /* Дополнительная страховка для iOS Safari / старых мобильных браузеров:
+     блокируем скролл и дублируем стирание по touchmove (через touches[0]). */
+  frostCanvas.addEventListener('touchstart', function(e){
+    if (e.cancelable) e.preventDefault();
+    if (frostDone) return;
+    if (e.touches && e.touches[0]){
+      frostFromEvent({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY });
+    }
+  }, { passive: false });
+
   frostCanvas.addEventListener('touchmove', function(e){
     e.preventDefault();
+    if (frostDone) return;
+    if (e.touches && e.touches[0]){
+      frostFromEvent({ clientX: e.touches[0].clientX, clientY: e.touches[0].clientY });
+    }
   }, { passive: false });
 
   document.getElementById('frostMelt').addEventListener('click', function(){
@@ -1986,7 +2044,7 @@ body.light-mode #snow{ opacity:0.75; }
      ========================================================= */
   const giftBox = document.getElementById('giftBox');
   const boxLid = document.getElementById('boxLid');
-  const giftImg = document.getElementById('giftImg');
+  const giftPhone = document.getElementById('giftPhone');
   const flash = document.getElementById('flash');
   const tapHint = document.getElementById('tapHint');
   let giftOpened = false;
@@ -1994,7 +2052,7 @@ body.light-mode #snow{ opacity:0.75; }
   function resetGift(){
     giftOpened = false;
     boxLid.classList.remove('open');
-    giftImg.classList.remove('out');
+    giftPhone.classList.remove('out');
     flash.classList.remove('on');
     flash.classList.remove('slow');
   }
@@ -2003,12 +2061,12 @@ body.light-mode #snow{ opacity:0.75; }
     if (giftOpened) return;
     giftOpened = true;
 
-    // 0 мс — крышка приоткрывается с правого угла (rotate -14deg от origin 0% 100%)
+    // 0 мс — крышка приоткрывается с правого угла (rotate -15deg от origin 0% 100%)
     boxLid.classList.add('open');
 
-    // телефон выезжает ВВЕРХ из-под крышки за 0.25s
+    // телефон выезжает ВВЕРХ из-под крышки за 0.45s
     requestAnimationFrame(function(){
-      giftImg.classList.add('out');
+      giftPhone.classList.add('out');
     });
 
     // 620 мс — вспышка
