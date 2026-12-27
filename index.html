@@ -127,6 +127,16 @@
     transform:translateY(-8px);
   }
 
+  .question{
+    margin:0;
+    font-size:17px;
+    line-height:1.45;
+    text-align:center;
+    max-width:460px;
+    color:var(--ink);
+    font-weight:500;
+  }
+
   .bridge{
     margin:0;
     font-size:15px;
@@ -146,6 +156,24 @@
   }
 
   .bridge .phrase.shown{
+    opacity:1;
+    transform:none;
+  }
+
+  .final-phrase{
+    margin:0;
+    font-size:14px;
+    line-height:1.55;
+    text-align:center;
+    max-width:460px;
+    color:var(--muted);
+    font-weight:300;
+    opacity:0;
+    transform:translateY(10px);
+    transition:opacity .8s ease, transform .8s cubic-bezier(.22,1,.36,1);
+  }
+
+  .final-phrase.shown{
     opacity:1;
     transform:none;
   }
@@ -574,7 +602,123 @@
 
   .modal.open img{ transform:scale(1); }
 
-  /* ================= ЭКРАН 3 ================= */
+  /* ================= ЭКРАН 3 — ВОПРОС ================= */
+
+  .options{
+    width:100%;
+    max-width:520px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .option-btn{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    width:100%;
+    padding:15px 18px;
+    border-radius:16px;
+    border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.04);
+    color:rgba(232,236,245,.88);
+    font-family:'Inter', sans-serif;
+    font-size:14px;
+    font-weight:400;
+    line-height:1.4;
+    text-align:left;
+    cursor:pointer;
+    transition:border-color .25s ease,
+               background .25s ease,
+               transform .25s cubic-bezier(.22,1,.36,1),
+               color .25s ease;
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+  }
+
+  .option-btn::before{
+    content:'';
+    flex:0 0 auto;
+    width:20px;
+    height:20px;
+    border-radius:6px;
+    border:1.5px solid rgba(255,255,255,.25);
+    display:grid;
+    place-items:center;
+    font-size:12px;
+    font-weight:700;
+    color:transparent;
+    transition:border-color .25s ease,
+               background .25s ease,
+               color .25s ease;
+  }
+
+  .option-btn:hover{
+    border-color:rgba(255,255,255,.18);
+    background:rgba(255,255,255,.06);
+  }
+
+  .option-btn:active{ transform:scale(.99); }
+
+  .option-btn:focus-visible{
+    outline:2px solid rgba(255,217,160,.7);
+    outline-offset:2px;
+  }
+
+  .option-btn.selected{
+    border-color:rgba(232,165,88,.55);
+    background:rgba(232,165,88,.1);
+    color:#ffe9cc;
+  }
+
+  .option-btn.selected::before{
+    border-color:var(--amber);
+    background:var(--amber);
+    color:#1a1208;
+    content:'✓';
+  }
+
+  /* ================= ЭКРАН 4 — СКРЕТЧ + ФИНАЛ ================= */
+
+  #screen4{
+    padding:0;
+  }
+
+  #screen4 .screen-inner{
+    padding:28px 20px;
+  }
+
+  .scratch-overlay{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    touch-action:none;
+    transition:opacity .85s ease;
+  }
+
+  .scratch-overlay.done{
+    opacity:0;
+    pointer-events:none;
+  }
+
+  #scratchCanvas{
+    width:100%;
+    height:100%;
+    display:block;
+    touch-action:none;
+    cursor:crosshair;
+  }
+
+  .final-content{
+    opacity:0;
+    transition:opacity 1s ease .15s;
+  }
+
+  .final-content.shown{
+    opacity:1;
+  }
+
+  /* ================= КАПСУЛА ================= */
 
   .capsule{
     width:100%;
@@ -590,6 +734,14 @@
     -webkit-backdrop-filter:blur(18px) saturate(140%);
     box-shadow:0 24px 60px rgba(0,0,0,.45),
                inset 0 1px 0 rgba(255,255,255,.06);
+    opacity:0;
+    transform:translateY(12px);
+    transition:opacity .7s ease, transform .7s cubic-bezier(.22,1,.36,1);
+  }
+
+  .capsule.shown{
+    opacity:1;
+    transform:none;
   }
 
   .capsule h2{
@@ -796,6 +948,8 @@
   @media (max-width:520px){
     .screen{ padding:22px 16px; }
 
+    #screen4 .screen-inner{ padding:22px 16px; }
+
     .counter{
       padding:22px 10px;
       gap:0;
@@ -815,6 +969,8 @@
 
     .capsule{ padding:20px 18px; }
     textarea{ min-height:88px; }
+
+    .option-btn{ font-size:13px; padding:14px 16px; }
   }
 
   @media (max-width:380px){
@@ -824,7 +980,8 @@
   }
 
   @media (prefers-reduced-motion:reduce){
-    .screen, .card, .card-inner, .btn, .modal, .modal img{
+    .screen, .card, .card-inner, .btn, .modal, .modal img,
+    .bridge .phrase, .capsule, .final-phrase{
       transition-duration:.01ms !important;
     }
   }
@@ -834,8 +991,8 @@
 
 <canvas id="snow" aria-hidden="true"></canvas>
 
-<audio id="track1" src="./track1.mp3" preload="auto"></audio>
-<audio id="track2" src="./track2.mp3" preload="auto"></audio>
+<audio id="audio1" src="./track1.mp3" preload="auto"></audio>
+<audio id="audio2" src="./track2.mp3" preload="auto"></audio>
 
 <main>
 
@@ -867,11 +1024,11 @@
         </div>
       </div>
 
-      <div class="player" id="player-main">
-        <button class="play-btn" type="button" aria-label="Воспроизвести">▶</button>
+      <div class="player" id="playerMain">
+        <button class="play-btn" type="button" data-audio="1" aria-label="Воспроизвести">▶</button>
         <div class="player-meta">
           <div class="track-name">TV Girl — Loving Machine</div>
-          <div class="progress"><div class="progress-bar"></div></div>
+          <div class="progress" data-progress="1"><div class="progress-bar"></div></div>
         </div>
       </div>
 
@@ -884,11 +1041,11 @@
   <section class="screen" id="screen2">
 
     <div class="topbar">
-      <div class="player mini" id="player-mini">
-        <button class="play-btn" type="button" aria-label="Воспроизвести">▶</button>
+      <div class="player mini" id="playerMini2">
+        <button class="play-btn" type="button" data-audio="1" aria-label="Воспроизвести">▶</button>
         <div class="player-meta">
           <div class="track-name">TV Girl — Loving Machine</div>
-          <div class="progress"><div class="progress-bar"></div></div>
+          <div class="progress" data-progress="1"><div class="progress-bar"></div></div>
         </div>
       </div>
     </div>
@@ -944,14 +1101,48 @@
 
       </div>
 
-      <button class="btn reveal" id="toScreen3" type="button">Перейти к финалу →</button>
+      <button class="btn reveal" id="toScreen3" type="button">Далее →</button>
 
     </div>
   </section>
 
-  <!-- ================= ЭКРАН 3 ================= -->
+  <!-- ================= ЭКРАН 3 — ВОПРОС ================= -->
   <section class="screen" id="screen3">
+
+    <div class="topbar">
+      <div class="player mini" id="playerMini3">
+        <button class="play-btn" type="button" data-audio="1" aria-label="Воспроизвести">▶</button>
+        <div class="player-meta">
+          <div class="track-name">TV Girl — Loving Machine</div>
+          <div class="progress" data-progress="1"><div class="progress-bar"></div></div>
+        </div>
+      </div>
+    </div>
+
     <div class="screen-inner">
+
+      <p class="question">Чего точно должно стать больше в 2027-м?</p>
+
+      <div class="options" id="options">
+        <button class="option-btn" type="button" data-option="Наших встреч вживую (без экранов)">Наших встреч вживую (без экранов)</button>
+        <button class="option-btn" type="button" data-option="Ночных киновечеров в Rave">Ночных киновечеров в Rave</button>
+        <button class="option-btn" type="button" data-option="Хорошей музыки и случайных голосовых">Хорошей музыки и случайных голосовых</button>
+        <button class="option-btn" type="button" data-option="Болтовни обо всём подряд без повода">Болтовни обо всём подряд без повода</button>
+      </div>
+
+      <button class="btn reveal" id="toScreen4" type="button">Дальше →</button>
+
+    </div>
+  </section>
+
+  <!-- ================= ЭКРАН 4 — СКРЕТЧ + ФИНАЛ ================= -->
+  <section class="screen" id="screen4">
+
+    <div class="scratch-overlay" id="scratchOverlay">
+      <canvas id="scratchCanvas"></canvas>
+    </div>
+
+    <div class="screen-inner final-content" id="finalContent">
 
       <p class="bridge" id="bridge">
         <span class="phrase">Включай этот трек,</span>
@@ -960,15 +1151,15 @@
         <span class="phrase">все главные слова я оставил там.</span>
       </p>
 
-      <div class="player" id="player-second">
-        <button class="play-btn" type="button" aria-label="Воспроизвести">▶</button>
+      <div class="player" id="playerFinal">
+        <button class="play-btn" type="button" data-audio="2" aria-label="Воспроизвести">▶</button>
         <div class="player-meta">
           <div class="track-name">zhanulka — причина это ты</div>
-          <div class="progress"><div class="progress-bar"></div></div>
+          <div class="progress" data-progress="2"><div class="progress-bar"></div></div>
         </div>
       </div>
 
-      <div class="capsule reveal" id="capsule">
+      <div class="capsule" id="capsule">
         <h2>Капсула на <span>2027-й</span></h2>
 
         <div class="field">
@@ -985,6 +1176,8 @@
       </div>
 
       <div class="ticket-area" id="ticketArea"></div>
+
+      <p class="final-phrase" id="finalPhrase">Всё загаданное уже с тобой. Осталось только открыть подарок и прочитать письма</p>
 
     </div>
   </section>
@@ -1096,72 +1289,150 @@
   });
 
   /* =========================================================
-     2. АУДИО-ПЛЕЕРЫ
+     2. НОВЫЙ АУДИО-ДВИЖОК
+     Максимально простой и надёжный:
+     - два отдельных audio: #audio1 и #audio2
+     - кнопки Play/Pause — без дублирующихся ID, через data-audio
+     - .play() вызывается строго синхронно внутри click
+     - жёсткое взаимоисключение: играет только один трек
      ========================================================= */
 
-  var audio1 = $('#track1');
-  var audio2 = $('#track2');
+  var audio1 = document.getElementById('audio1');
+  var audio2 = document.getElementById('audio2');
 
-  function initPlayer(root, audio){
-    var btn      = $('.play-btn', root);
-    var progress = $('.progress', root);
-    var bar      = $('.progress-bar', root);
+  /* Ошибки загрузки — в консоль */
+  audio1.addEventListener('error', function(){
+    console.error('Не удалось загрузить ./track1.mp3', audio1.error);
+  });
+  audio2.addEventListener('error', function(){
+    console.error('Не удалось загрузить ./track2.mp3', audio2.error);
+  });
 
-    function setIcon(){
-      var paused = audio.paused || audio.ended;
-      btn.textContent = paused ? '▶' : '❚❚';
-      btn.setAttribute('aria-label', paused ? 'Воспроизвести' : 'Пауза');
-    }
-
-    function updateBar(){
-      if (!isFinite(audio.duration) || audio.duration <= 0) return;
-      var ratio = audio.currentTime / audio.duration;
-      if (ratio < 0) ratio = 0;
-      if (ratio > 1) ratio = 1;
-      bar.style.width = (ratio * 100) + '%';
-    }
-
-    btn.addEventListener('click', function(){
-      if (audio.paused || audio.ended) {
-        var p = audio.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch(function(){
-            /* Файл недоступен — сценарий всё равно должен работать */
-            triggerStart();
-          });
-        }
-      } else {
-        audio.pause();
-      }
-    });
-
-    progress.addEventListener('click', function(e){
-      if (!isFinite(audio.duration) || audio.duration <= 0) return;
-      var rect = progress.getBoundingClientRect();
-      var ratio = (e.clientX - rect.left) / rect.width;
-      if (ratio < 0) ratio = 0;
-      if (ratio > 1) ratio = 1;
-      audio.currentTime = ratio * audio.duration;
-      updateBar();
-    });
-
-    audio.addEventListener('play', setIcon);
-    audio.addEventListener('pause', setIcon);
-    audio.addEventListener('ended', function(){
-      setIcon();
-      bar.style.width = '0%';
-    });
-    audio.addEventListener('timeupdate', updateBar);
-    audio.addEventListener('loadedmetadata', updateBar);
-
-    setIcon();
-
-    return { root: root, audio: audio, bar: bar, setIcon: setIcon };
+  function stopAudioCompletely(audio){
+    try { audio.pause(); } catch(e){}
+    try { audio.currentTime = 0; } catch(e){}
+    audio.volume = 1;
   }
 
-  var playerMain   = initPlayer($('#player-main'),   audio1);
-  var playerMini   = initPlayer($('#player-mini'),   audio1);
-  var playerSecond = initPlayer($('#player-second'), audio2);
+  function stopTheOther(active){
+    var other = (active === audio1) ? audio2 : audio1;
+    stopAudioCompletely(other);
+    syncIconsFor(other === audio1 ? 1 : 2);
+    syncProgressFor(other === audio1 ? 1 : 2);
+  }
+
+  function isPlaying(audio){
+    return !audio.paused && !audio.ended;
+  }
+
+  function syncIconsFor(which){
+    var audio = (which === 1) ? audio1 : audio2;
+    var playing = isPlaying(audio);
+    var btns = document.querySelectorAll('[data-audio="' + which + '"]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].textContent = playing ? '❚❚' : '▶';
+      btns[i].setAttribute('aria-label', playing ? 'Пауза' : 'Воспроизвести');
+    }
+  }
+
+  function syncProgressFor(which){
+    var audio = (which === 1) ? audio1 : audio2;
+    var ratio = 0;
+    if (audio.duration && isFinite(audio.duration) && audio.duration > 0) {
+      ratio = audio.currentTime / audio.duration;
+    }
+    if (ratio < 0) ratio = 0;
+    if (ratio > 1) ratio = 1;
+
+    var bars = document.querySelectorAll('[data-progress="' + which + '"] .progress-bar');
+    for (var i = 0; i < bars.length; i++) {
+      bars[i].style.width = (ratio * 100) + '%';
+    }
+  }
+
+  /* Кнопки Play/Pause — у каждого аудио свои кнопки с data-audio="1"/"2" */
+  function bindPlayButtons(which, audio){
+    var btns = document.querySelectorAll('[data-audio="' + which + '"]');
+    for (var i = 0; i < btns.length; i++) {
+      (function(btn){
+        btn.addEventListener('click', function(){
+          /* Строго синхронный вызов play() внутри click — без setTimeout/await */
+          if (isPlaying(audio)) {
+            audio.pause();
+          } else {
+            stopTheOther(audio);
+            var p = audio.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(function(err){
+                console.warn('play() отклонён:', err);
+              });
+            }
+          }
+        });
+      })(btns[i]);
+    }
+  }
+
+  bindPlayButtons(1, audio1);
+  bindPlayButtons(2, audio2);
+
+  /* Синхронизация иконок и прогресса через события audio */
+  [ [1, audio1], [2, audio2] ].forEach(function(pair){
+    var which = pair[0];
+    var audio = pair[1];
+
+    audio.addEventListener('play', function(){
+      stopTheOther(audio);
+      syncIconsFor(which);
+    });
+    audio.addEventListener('pause', function(){
+      syncIconsFor(which);
+    });
+    audio.addEventListener('ended', function(){
+      syncIconsFor(which);
+      syncProgressFor(which);
+    });
+    audio.addEventListener('timeupdate', function(){
+      syncProgressFor(which);
+    });
+    audio.addEventListener('loadedmetadata', function(){
+      syncProgressFor(which);
+    });
+  });
+
+  /* Клик по прогресс-бару — перемотка */
+  [ [1, audio1], [2, audio2] ].forEach(function(pair){
+    var which = pair[0];
+    var audio = pair[1];
+
+    var progs = document.querySelectorAll('[data-progress="' + which + '"]');
+    for (var i = 0; i < progs.length; i++) {
+      (function(prog){
+        prog.addEventListener('click', function(e){
+          if (!audio.duration || !isFinite(audio.duration) || audio.duration <= 0) return;
+          var rect = prog.getBoundingClientRect();
+          var ratio = (e.clientX - rect.left) / rect.width;
+          if (ratio < 0) ratio = 0;
+          if (ratio > 1) ratio = 1;
+          audio.currentTime = ratio * audio.duration;
+          syncProgressFor(which);
+        });
+      })(progs[i]);
+    }
+  });
+
+  /* Старт счётчика по первому запуску audio1 */
+  var started = false;
+
+  audio1.addEventListener('play', function(){
+    if (started) return;
+    started = true;
+    startCountUp();
+    changeHint();
+    setTimeout(function(){
+      $('#toScreen2').classList.add('shown');
+    }, 900);
+  });
 
   /* =========================================================
      3. СЧЁТЧИК
@@ -1175,7 +1446,6 @@
   var elSecs  = $('#secs');
 
   var liveTimer = null;
-  var started = false;
 
   function pad(num, len){
     var s = String(num);
@@ -1219,9 +1489,7 @@
       if (p > 1) p = 1;
       if (p < 0) p = 0;
 
-      /* easeOutCubic — эффект спидометра, плавно тормозящий в конце */
       var eased = 1 - Math.pow(1 - p, 3);
-
       renderCounter(elapsedMs() * eased);
 
       if (p < 1) {
@@ -1244,20 +1512,6 @@
     }, 430);
   }
 
-  function triggerStart(){
-    if (started) return;
-    started = true;
-
-    startCountUp();
-    changeHint();
-
-    setTimeout(function(){
-      $('#toScreen2').classList.add('shown');
-    }, 900);
-  }
-
-  audio1.addEventListener('play', triggerStart);
-
   /* =========================================================
      4. НАВИГАЦИЯ МЕЖДУ ЭКРАНАМИ
      ========================================================= */
@@ -1265,10 +1519,12 @@
   var screens = [
     $('#screen1'),
     $('#screen2'),
-    $('#screen3')
+    $('#screen3'),
+    $('#screen4')
   ];
 
   var currentScreen = 0;
+  var scratchInited = false;
 
   function goTo(index){
     if (index === currentScreen) return;
@@ -1279,109 +1535,253 @@
     screens[index].scrollTop = 0;
     currentScreen = index;
 
-    if (index === 2) enterFinal();
+    if (index === 3) enterFinal();
   }
 
   $('#toScreen2').addEventListener('click', function(){ goTo(1); });
   $('#toScreen3').addEventListener('click', function(){ goTo(2); });
+  $('#toScreen4').addEventListener('click', function(){ goTo(3); });
 
   /* =========================================================
-     5. ГАРАНТИРОВАННАЯ ОСТАНОВКА ТРЕКОВ (только один играет)
+     5. ВХОД В ФИНАЛЬНЫЙ ЭКРАН
      ========================================================= */
 
-  var fadeTimer = null;
-  var fadeSafety = null;
-  var fadeToken = 0;
-
-  function cancelFade(){
-    if (fadeTimer) { clearInterval(fadeTimer); fadeTimer = null; }
-    if (fadeSafety) { clearTimeout(fadeSafety); fadeSafety = null; }
-  }
-
-  /* Мгновенная и полная остановка трека:
-     снимает любые интервалы затухания, пауза, сброс громкости. */
-  function hardStopAudio(audio){
-    fadeToken++;          /* инвалидируем все активные затухания */
-    cancelFade();
-
-    try { audio.pause(); } catch(e){}
-    try { audio.currentTime = 0; } catch(e){}
-    audio.volume = 1;
-  }
-
-  /* Плавное затухание, которое ГАРАНТИРОВАННО заканчивается остановкой.
-     Работает на setInterval (а не rAF), поэтому не «зависает» в фоновой вкладке. */
-  function fadeOutAudio(audio, duration){
-    cancelFade();
-
-    var myToken = ++fadeToken;
-    var startVolume = audio.volume;
-    var t0 = Date.now();
-
-    fadeTimer = setInterval(function(){
-      if (myToken !== fadeToken) { cancelFade(); return; }
-
-      var p = (Date.now() - t0) / duration;
-      if (p >= 1) {
-        cancelFade();
-        try { audio.pause(); } catch(e){}
-        try { audio.currentTime = 0; } catch(e){}
-        audio.volume = 1;
-        return;
-      }
-      if (p < 0) p = 0;
-      audio.volume = Math.max(0, startVolume * (1 - p));
-    }, 50);
-
-    /* Страховка: даже если вкладка была свёрнута, трек будет остановлен */
-    fadeSafety = setTimeout(function(){
-      if (myToken !== fadeToken) return;
-      cancelFade();
-      try { audio.pause(); } catch(e){}
-      try { audio.currentTime = 0; } catch(e){}
-      audio.volume = 1;
-    }, duration + 250);
-  }
-
-  /* В один момент времени может играть только ОДИН трек.
-     При запуске любого трека второй жёстко останавливается. */
-  function stopAllOther(activeAudio){
-    var other = (activeAudio === audio1) ? audio2 : audio1;
-
-    hardStopAudio(other);
-
-    if (other === audio1) {
-      playerMain.bar.style.width = '0%';
-      playerMini.bar.style.width = '0%';
-      playerMain.setIcon();
-      playerMini.setIcon();
-    } else {
-      playerSecond.bar.style.width = '0%';
-      playerSecond.setIcon();
-    }
-  }
-
-  audio1.addEventListener('play', function(){ stopAllOther(audio1); });
-  audio2.addEventListener('play', function(){ stopAllOther(audio2); });
+  var finalEntered = false;
 
   function enterFinal(){
-    /* Первый трек: плавно гасим, но с гарантированной остановкой */
-    if (!audio1.paused) {
-      fadeOutAudio(audio1, 800);
-    } else {
-      hardStopAudio(audio1);
+    if (finalEntered) return;
+    finalEntered = true;
+
+    /* Жёстко останавливаем первый трек */
+    stopAudioCompletely(audio1);
+    syncIconsFor(1);
+    syncProgressFor(1);
+
+    /* Инициализируем скретч-слой */
+    if (!scratchInited) {
+      scratchInited = true;
+      setTimeout(initScratch, 60);
     }
-
-    playerMain.bar.style.width = '0%';
-    playerMini.bar.style.width = '0%';
-    playerMain.setIcon();
-    playerMini.setIcon();
-
-    startFinalSequence();
   }
 
   /* =========================================================
-     6. ПОЯВЛЕНИЕ ТЕКСТА И КАПСУЛЫ НА 3-М ЭКРАНЕ
+     6. СКРЕТЧ-КАРТОЧКА
+     ========================================================= */
+
+  var scratchOverlay = $('#scratchOverlay');
+  var scratchCanvas = $('#scratchCanvas');
+  var scratchCtx = scratchCanvas.getContext('2d');
+
+  var scratchDone = false;
+  var scratching = false;
+  var lastScratchX = null;
+  var lastScratchY = null;
+  var scratchCheckTimer = null;
+
+  function initScratch(){
+    var rect = scratchOverlay.getBoundingClientRect();
+    var w = Math.max(1, Math.round(rect.width));
+    var h = Math.max(1, Math.round(rect.height));
+    var scale = Math.min(window.devicePixelRatio || 1, 2);
+
+    scratchCanvas.width  = w * scale;
+    scratchCanvas.height = h * scale;
+    scratchCanvas.style.width  = w + 'px';
+    scratchCanvas.style.height = h + 'px';
+
+    scratchCtx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    /* Морозный градиент */
+    var grad = scratchCtx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, 'rgba(212, 226, 246, 0.96)');
+    grad.addColorStop(0.45, 'rgba(190, 210, 238, 0.94)');
+    grad.addColorStop(1, 'rgba(168, 192, 226, 0.92)');
+    scratchCtx.fillStyle = grad;
+    scratchCtx.fillRect(0, 0, w, h);
+
+    /* Лёгкая «кристаллическая» текстура */
+    for (var i = 0; i < 160; i++) {
+      scratchCtx.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.16).toFixed(3) + ')';
+      scratchCtx.beginPath();
+      scratchCtx.arc(
+        Math.random() * w,
+        Math.random() * h,
+        Math.random() * 2.2 + 0.4,
+        0,
+        Math.PI * 2
+      );
+      scratchCtx.fill();
+    }
+
+    /* Подпись */
+    scratchCtx.fillStyle = 'rgba(52, 74, 116, 0.78)';
+    scratchCtx.textAlign = 'center';
+    scratchCtx.textBaseline = 'middle';
+
+    var baseFont = Math.max(14, Math.min(18, Math.round(w / 34)));
+    scratchCtx.font = '600 ' + baseFont + 'px Inter, Arial, sans-serif';
+    scratchCtx.fillText('Сотри пальцем,', w / 2, h / 2 - baseFont * 1.05);
+
+    scratchCtx.font = '500 ' + Math.round(baseFont * 0.86) + 'px Inter, Arial, sans-serif';
+    scratchCtx.fillText('чтобы открыть финальный саундтрек', w / 2, h / 2 + baseFont * 0.95);
+
+    /* Небольшая иконка-снежинка сверху */
+    scratchCtx.font = Math.round(baseFont * 1.8) + 'px serif';
+    scratchCtx.fillStyle = 'rgba(52, 74, 116, 0.35)';
+    scratchCtx.fillText('❄', w / 2, h / 2 - baseFont * 2.6);
+
+    attachScratchEvents();
+    startScratchCheck();
+  }
+
+  function scratchAt(x, y){
+    var radius = Math.max(22, Math.min(34, scratchOverlay.getBoundingClientRect().width / 22));
+
+    scratchCtx.save();
+    scratchCtx.globalCompositeOperation = 'destination-out';
+    scratchCtx.beginPath();
+    scratchCtx.arc(x, y, radius, 0, Math.PI * 2);
+    scratchCtx.fill();
+
+    /* Соединяем с предыдущей точкой, чтобы линия была непрерывной */
+    if (lastScratchX !== null && lastScratchY !== null) {
+      var dx = x - lastScratchX;
+      var dy = y - lastScratchY;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      var steps = Math.max(1, Math.ceil(dist / (radius * 0.5)));
+      for (var i = 1; i < steps; i++) {
+        var t = i / steps;
+        scratchCtx.beginPath();
+        scratchCtx.arc(lastScratchX + dx * t, lastScratchY + dy * t, radius, 0, Math.PI * 2);
+        scratchCtx.fill();
+      }
+    }
+
+    scratchCtx.restore();
+
+    lastScratchX = x;
+    lastScratchY = y;
+  }
+
+  function getCanvasPoint(e){
+    var rect = scratchCanvas.getBoundingClientRect();
+    var cx, cy;
+
+    if (e.touches && e.touches.length) {
+      cx = e.touches[0].clientX;
+      cy = e.touches[0].clientY;
+    } else if (e.changedTouches && e.changedTouches.length) {
+      cx = e.changedTouches[0].clientX;
+      cy = e.changedTouches[0].clientY;
+    } else {
+      cx = e.clientX;
+      cy = e.clientY;
+    }
+
+    /* Переводим из CSS-пикселей в логические координаты канваса */
+    var scaleX = scratchCanvas.width / rect.width;
+    var scaleY = scratchCanvas.height / rect.height;
+    var dprScale = Math.min(window.devicePixelRatio || 1, 2);
+
+    return {
+      x: (cx - rect.left) * (scaleX / dprScale),
+      y: (cy - rect.top)  * (scaleY / dprScale)
+    };
+  }
+
+  function onScratchStart(e){
+    if (scratchDone) return;
+    scratching = true;
+    lastScratchX = null;
+    lastScratchY = null;
+
+    var p = getCanvasPoint(e);
+    scratchAt(p.x, p.y);
+
+    if (e.cancelable) e.preventDefault();
+  }
+
+  function onScratchMove(e){
+    if (scratchDone || !scratching) return;
+
+    var p = getCanvasPoint(e);
+    scratchAt(p.x, p.y);
+
+    if (e.cancelable) e.preventDefault();
+  }
+
+  function onScratchEnd(){
+    scratching = false;
+    lastScratchX = null;
+    lastScratchY = null;
+  }
+
+  function attachScratchEvents(){
+    scratchCanvas.addEventListener('mousedown', onScratchStart);
+    scratchCanvas.addEventListener('mousemove', onScratchMove);
+    window.addEventListener('mouseup', onScratchEnd);
+
+    scratchCanvas.addEventListener('touchstart', onScratchStart, { passive: false });
+    scratchCanvas.addEventListener('touchmove',  onScratchMove,  { passive: false });
+    scratchCanvas.addEventListener('touchend',   onScratchEnd);
+    scratchCanvas.addEventListener('touchcancel', onScratchEnd);
+  }
+
+  function getScratchPercent(){
+    var w = scratchCanvas.width;
+    var h = scratchCanvas.height;
+    if (!w || !h) return 0;
+
+    var data;
+    try {
+      data = scratchCtx.getImageData(0, 0, w, h).data;
+    } catch (e) {
+      return 0;
+    }
+
+    var total = 0;
+    var cleared = 0;
+    /* Каждый 8-й пиксель — быстро и достаточно точно */
+    var step = 8 * 4;
+    for (var i = 3; i < data.length; i += step) {
+      total++;
+      if (data[i] < 128) cleared++;
+    }
+
+    if (!total) return 0;
+    return cleared / total;
+  }
+
+  function startScratchCheck(){
+    if (scratchCheckTimer) return;
+    scratchCheckTimer = setInterval(function(){
+      if (scratchDone) {
+        clearInterval(scratchCheckTimer);
+        scratchCheckTimer = null;
+        return;
+      }
+      var pct = getScratchPercent();
+      if (pct >= 0.5) {
+        scratchDone = true;
+        clearInterval(scratchCheckTimer);
+        scratchCheckTimer = null;
+        finishScratch();
+      }
+    }, 180);
+  }
+
+  function finishScratch(){
+    scratching = false;
+
+    scratchOverlay.classList.add('done');
+    $('#finalContent').classList.add('shown');
+
+    /* Запускаем плавное появление фраз мостика */
+    startBridgeAnimation();
+  }
+
+  /* =========================================================
+     7. ПОЯВЛЕНИЕ ТЕКСТА И КАПСУЛЫ НА ФИНАЛЬНОМ ЭКРАНЕ
      ========================================================= */
 
   var bridgeStarted = false;
@@ -1412,13 +1812,13 @@
     }, 700);
   }
 
-  function startFinalSequence(){
+  function startBridgeAnimation(){
     if (bridgeStarted) return;
     bridgeStarted = true;
 
     var phrases = $$('#bridge .phrase');
-    var FIRST = 400;    /* задержка перед первой фразой */
-    var STEP  = 1500;   /* пауза между фразами */
+    var FIRST = 400;
+    var STEP  = 1500;
 
     phrases.forEach(function(ph, i){
       finalTimers.push(setTimeout(function(){
@@ -1430,12 +1830,8 @@
     finalTimers.push(setTimeout(revealCapsule, lastAt + 1000));
   }
 
-  /* Нажатие на Play второго трека сразу показывает капсулу,
-     чтобы пользователь мог спокойно слушать и писать. */
-  audio2.addEventListener('play', function(){ revealCapsule(); });
-
   /* =========================================================
-     7. КАРТОЧКИ POLAROID
+     8. КАРТОЧКИ POLAROID
      ========================================================= */
 
   var cards = $$('.card');
@@ -1465,7 +1861,7 @@
   });
 
   /* =========================================================
-     8. МОДАЛЬНОЕ ОКНО
+     9. МОДАЛЬНОЕ ОКНО
      ========================================================= */
 
   var modal = $('#modal');
@@ -1491,7 +1887,36 @@
   });
 
   /* =========================================================
-     9. КАПСУЛА ЖЕЛАНИЙ (два поля)
+     10. ЭКРАН 3 — ВЫБОР ПЛАШЕК
+     ========================================================= */
+
+  var selectedOptions = [];
+  var optionBtns = $$('.option-btn');
+  var toScreen4Btn = $('#toScreen4');
+
+  optionBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var value = btn.getAttribute('data-option');
+      var idx = selectedOptions.indexOf(value);
+
+      if (idx === -1) {
+        selectedOptions.push(value);
+        btn.classList.add('selected');
+      } else {
+        selectedOptions.splice(idx, 1);
+        btn.classList.remove('selected');
+      }
+
+      if (selectedOptions.length > 0) {
+        toScreen4Btn.classList.add('shown');
+      } else {
+        toScreen4Btn.classList.remove('shown');
+      }
+    });
+  });
+
+  /* =========================================================
+     11. КАПСУЛА ЖЕЛАНИЙ (два поля + выбранные плашки)
      ========================================================= */
 
   var MONTHS = [
@@ -1507,9 +1932,11 @@
   var wish2 = $('#wish2');
   var sealBtn = $('#sealBtn');
   var ticketArea = $('#ticketArea');
+  var finalPhrase = $('#finalPhrase');
 
   var sealedText1 = '';
   var sealedText2 = '';
+  var sealedOptions = [];
   var sealedDate = '';
 
   function trimValue(v){
@@ -1526,7 +1953,7 @@
     var v1 = trimValue(wish1.value);
     var v2 = trimValue(wish2.value);
 
-    if (!v1 && !v2) {
+    if (!v1 && !v2 && selectedOptions.length === 0) {
       shakeField(wish1);
       shakeField(wish2);
       wish1.focus();
@@ -1539,9 +1966,15 @@
 
     sealedText1 = v1;
     sealedText2 = v2;
+    sealedOptions = selectedOptions.slice();
     sealedDate = formatDateRu(new Date());
 
     renderTicket();
+
+    /* Финальная строка — плавно */
+    setTimeout(function(){
+      finalPhrase.classList.add('shown');
+    }, 700);
   });
 
   function renderTicket(){
@@ -1571,8 +2004,17 @@
     blocksWrap.className = 'ticket-blocks';
 
     var items = [];
-    if (sealedText1) items.push({ label: 'Моё главное желание', text: sealedText1 });
-    if (sealedText2) items.push({ label: 'Вместе в 2027-м', text: sealedText2 });
+
+    if (sealedText1) {
+      items.push({ label: 'Моё главное желание', text: sealedText1 });
+    }
+    if (sealedText2) {
+      items.push({ label: 'Вместе в 2027-м', text: sealedText2 });
+    }
+    if (sealedOptions.length) {
+      var optText = sealedOptions.map(function(o){ return '• ' + o; }).join('\n');
+      items.push({ label: 'Больше в 2027-м', text: optText });
+    }
 
     items.forEach(function(item, idx){
       if (idx > 0) {
@@ -1615,14 +2057,13 @@
     dl.addEventListener('click', downloadTicket);
     ticketArea.appendChild(dl);
 
-    /* Плавно подскроллим к билету на маленьких экранах */
     setTimeout(function(){
       try { ticket.scrollIntoView({ behavior:'smooth', block:'center' }); } catch(e){}
     }, 120);
   }
 
   /* =========================================================
-     10. ГЕНЕРАЦИЯ PNG-БИЛЕТА НА CANVAS
+     12. ГЕНЕРАЦИЯ PNG-БИЛЕТА НА CANVAS
      ========================================================= */
 
   function roundRectPath(ctx, x, y, w, h, r){
@@ -1737,13 +2178,13 @@
         jobs.push(document.fonts.load('500 30px "Inter"'));
         jobs.push(document.fonts.load('600 13px "Inter"'));
         jobs.push(document.fonts.load('700 80px "Inter"'));
-      } catch (e) { /* игнорируем */ }
+      } catch (e) {}
     }
 
     return Promise.all(jobs).catch(function(){});
   }
 
-  function renderTicketCanvas(text1, text2, dateStr){
+  function renderTicketCanvas(text1, text2, options, dateStr){
     return loadFontsForCanvas().then(function(){
       var W  = 900;
       var S  = 2;
@@ -1767,6 +2208,11 @@
       var blocks = [];
       if (text1) blocks.push({ label: 'МОЁ ГЛАВНОЕ ЖЕЛАНИЕ', text: text1 });
       if (text2) blocks.push({ label: 'ВМЕСТЕ В 2027-М', text: text2 });
+      if (options && options.length) {
+        var optText = options.map(function(o){ return '• ' + o; }).join('\n');
+        blocks.push({ label: 'БОЛЬШЕ В 2027-М', text: optText });
+      }
+
       if (!blocks.length) blocks.push({ label: 'ЖЕЛАНИЕ', text: '' });
 
       var bodyX = LW + padL;
@@ -1797,7 +2243,7 @@
           height: Math.max(540, h)
         };
 
-        if (layout.height <= 900) break;
+        if (layout.height <= 980) break;
         size -= 2;
       }
 
@@ -1808,13 +2254,12 @@
 
       ctx.scale(S, S);
 
-      /* Внешний фон (совпадает с фоном страницы) */
+      /* Внешний фон */
       ctx.fillStyle = '#07090f';
       ctx.fillRect(0, 0, W, H);
 
       var R = 26;
 
-      /* Основной прямоугольник билета с клипом */
       roundRectPath(ctx, 0, 0, W, H, R);
       ctx.save();
       ctx.clip();
@@ -1843,7 +2288,7 @@
       ctx.stroke();
       ctx.restore();
 
-      /* Вырезы по краям */
+      /* Вырезы */
       ctx.fillStyle = '#07090f';
       ctx.beginPath();
       ctx.arc(LW, 0, 20, 0, Math.PI * 2);
@@ -1865,21 +2310,19 @@
       drawSpaced(ctx, 'КАПСУЛА', LW / 2, H / 2 + 30, 3.2);
       drawSpaced(ctx, 'ЖЕЛАНИЙ', LW / 2, H / 2 + 50, 3.2);
 
-      /* Блоки текста */
+      /* Блоки */
       var y = padTop;
 
       for (var bi = 0; bi < blocks.length; bi++) {
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
 
-        /* Подпись блока */
         ctx.fillStyle = 'rgba(255,217,160,0.72)';
         ctx.font = '600 13px "Inter", Arial, sans-serif';
         ctx.fillText(blocks[bi].label, bodyX, y + 4);
 
         y += LABEL_H + LABEL_GAP;
 
-        /* Текст блока */
         ctx.fillStyle = '#e8ecf5';
         ctx.font = '500 ' + layout.size + 'px "Inter", Arial, sans-serif';
 
@@ -1889,7 +2332,6 @@
           y += layout.lineH;
         }
 
-        /* Разделитель между блоками */
         if (bi < blocks.length - 1) {
           y += BLOCK_GAP;
           ctx.save();
@@ -1911,9 +2353,9 @@
       ctx.font = '600 30px "Caveat", cursive';
       ctx.fillText('Запечатано ' + dateStr, W - padR, H - 44);
 
-      ctx.restore(); /* снимаем клип */
+      ctx.restore();
 
-      /* Рамка билета */
+      /* Рамка */
       roundRectPath(ctx, 1, 1, W - 2, H - 2, R);
       ctx.lineWidth = 2;
       ctx.strokeStyle = 'rgba(232,165,88,0.32)';
@@ -1924,44 +2366,46 @@
   }
 
   function downloadTicket(){
-    if (!sealedText1 && !sealedText2) return;
+    if (!sealedText1 && !sealedText2 && sealedOptions.length === 0) return;
 
-    renderTicketCanvas(sealedText1, sealedText2, sealedDate).then(function(canvas){
-      var finish = function(blob){
-        if (!blob) return;
+    renderTicketCanvas(sealedText1, sealedText2, sealedOptions, sealedDate)
+      .then(function(canvas){
+        var finish = function(blob){
+          if (!blob) return;
 
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url;
-        a.download = 'kapsula-2027.png';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'kapsula-2027.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
 
-        setTimeout(function(){ URL.revokeObjectURL(url); }, 2500);
-      };
+          setTimeout(function(){ URL.revokeObjectURL(url); }, 2500);
+        };
 
-      if (typeof canvas.toBlob === 'function') {
-        canvas.toBlob(finish, 'image/png');
-      } else {
-        /* резервный вариант для очень старых браузеров */
-        var dataUrl = canvas.toDataURL('image/png');
-        var a = document.createElement('a');
-        a.href = dataUrl;
-        a.download = 'kapsula-2027.png';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      }
-    });
+        if (typeof canvas.toBlob === 'function') {
+          canvas.toBlob(finish, 'image/png');
+        } else {
+          var dataUrl = canvas.toDataURL('image/png');
+          var a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = 'kapsula-2027.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }
+      });
   }
 
   /* =========================================================
-     11. МЕЛОЧИ
+     13. МЕЛОЧИ
      ========================================================= */
 
   window.addEventListener('pageshow', function(){
-    screens[currentScreen].scrollTop = 0;
+    if (screens[currentScreen]) {
+      screens[currentScreen].scrollTop = 0;
+    }
   });
 
 })();
