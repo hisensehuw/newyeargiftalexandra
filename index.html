@@ -417,7 +417,7 @@
     background:linear-gradient(180deg, rgba(232,165,88,.32), rgba(232,165,88,.13));
   }
 
-  /* ================= ЭКРАН 2 ================= */
+  /* ================= TOPBAR ================= */
 
   .topbar{
     flex:0 0 auto;
@@ -428,6 +428,8 @@
     z-index:6;
     padding-bottom:18px;
   }
+
+  /* ================= ЭКРАН 2 — ФОТО ================= */
 
   .cards{
     width:100%;
@@ -678,47 +680,41 @@
     content:'✓';
   }
 
-  /* ================= ЭКРАН 4 — СКРЕТЧ + ФИНАЛ ================= */
-
-  #screen4{
-    padding:0;
-  }
+  /* ================= ЭКРАН 4 — СКРЕТЧ-КАРТОЧКА ================= */
 
   #screen4 .screen-inner{
-    padding:28px 20px;
+    width:100%;
+    max-width:520px;
+    gap:0;
   }
 
-  .scratch-overlay{
-    position:fixed;
-    inset:0;
-    z-index:50;
+  .scratch-card{
+    position:relative;
+    width:100%;
+    aspect-ratio:1 / 1.12;
+    border-radius:26px;
+    overflow:hidden;
+    background:linear-gradient(150deg, #1a2338 0%, #0c1120 100%);
+    border:1px solid rgba(232,165,88,.22);
+    box-shadow:0 30px 70px rgba(0,0,0,.6),
+               inset 0 1px 0 rgba(255,255,255,.05);
     touch-action:none;
-    transition:opacity .85s ease;
-  }
-
-  .scratch-overlay.done{
-    opacity:0;
-    pointer-events:none;
+    cursor:crosshair;
   }
 
   #scratchCanvas{
+    position:absolute;
+    inset:0;
     width:100%;
     height:100%;
     display:block;
     touch-action:none;
     cursor:crosshair;
+    -webkit-user-select:none;
+    user-select:none;
   }
 
-  .final-content{
-    opacity:0;
-    transition:opacity 1s ease .15s;
-  }
-
-  .final-content.shown{
-    opacity:1;
-  }
-
-  /* ================= КАПСУЛА ================= */
+  /* ================= ЭКРАН 5 — ФИНАЛ ================= */
 
   .capsule{
     width:100%;
@@ -948,8 +944,6 @@
   @media (max-width:520px){
     .screen{ padding:22px 16px; }
 
-    #screen4 .screen-inner{ padding:22px 16px; }
-
     .counter{
       padding:22px 10px;
       gap:0;
@@ -971,6 +965,8 @@
     textarea{ min-height:88px; }
 
     .option-btn{ font-size:13px; padding:14px 16px; }
+
+    .scratch-card{ aspect-ratio:1 / 1.08; }
   }
 
   @media (max-width:380px){
@@ -996,7 +992,7 @@
 
 <main>
 
-  <!-- ================= ЭКРАН 1 ================= -->
+  <!-- ================= ШАГ 1: СЧЁТЧИК ================= -->
   <section class="screen active" id="screen1">
     <div class="screen-inner">
 
@@ -1037,7 +1033,7 @@
     </div>
   </section>
 
-  <!-- ================= ЭКРАН 2 ================= -->
+  <!-- ================= ШАГ 2: ФОТО-КАРТОЧКИ ================= -->
   <section class="screen" id="screen2">
 
     <div class="topbar">
@@ -1106,7 +1102,7 @@
     </div>
   </section>
 
-  <!-- ================= ЭКРАН 3 — ВОПРОС ================= -->
+  <!-- ================= ШАГ 3: ВЫБОР НА 2027-Й ================= -->
   <section class="screen" id="screen3">
 
     <div class="topbar">
@@ -1135,14 +1131,29 @@
     </div>
   </section>
 
-  <!-- ================= ЭКРАН 4 — СКРЕТЧ + ФИНАЛ ================= -->
+  <!-- ================= ШАГ 4: СКРЕТЧ-КАРТОЧКА ================= -->
   <section class="screen" id="screen4">
 
-    <div class="scratch-overlay" id="scratchOverlay">
-      <canvas id="scratchCanvas"></canvas>
+    <div class="topbar">
+      <div class="player mini" id="playerMini4">
+        <button class="play-btn" type="button" data-audio="1" aria-label="Воспроизвести">▶</button>
+        <div class="player-meta">
+          <div class="track-name">TV Girl — Loving Machine</div>
+          <div class="progress" data-progress="1"><div class="progress-bar"></div></div>
+        </div>
+      </div>
     </div>
 
-    <div class="screen-inner final-content" id="finalContent">
+    <div class="screen-inner">
+      <div class="scratch-card" id="scratchCard">
+        <canvas id="scratchCanvas"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ШАГ 5: ФИНАЛ ================= -->
+  <section class="screen" id="screen5">
+    <div class="screen-inner">
 
       <p class="bridge" id="bridge">
         <span class="phrase">Включай этот трек,</span>
@@ -1289,18 +1300,15 @@
   });
 
   /* =========================================================
-     2. НОВЫЙ АУДИО-ДВИЖОК
-     Максимально простой и надёжный:
+     2. АУДИО-ДВИЖОК (простой и надёжный)
      - два отдельных audio: #audio1 и #audio2
-     - кнопки Play/Pause — без дублирующихся ID, через data-audio
-     - .play() вызывается строго синхронно внутри click
+     - .play() строго синхронно внутри click
      - жёсткое взаимоисключение: играет только один трек
      ========================================================= */
 
   var audio1 = document.getElementById('audio1');
   var audio2 = document.getElementById('audio2');
 
-  /* Ошибки загрузки — в консоль */
   audio1.addEventListener('error', function(){
     console.error('Не удалось загрузить ./track1.mp3', audio1.error);
   });
@@ -1350,13 +1358,11 @@
     }
   }
 
-  /* Кнопки Play/Pause — у каждого аудио свои кнопки с data-audio="1"/"2" */
   function bindPlayButtons(which, audio){
     var btns = document.querySelectorAll('[data-audio="' + which + '"]');
     for (var i = 0; i < btns.length; i++) {
       (function(btn){
         btn.addEventListener('click', function(){
-          /* Строго синхронный вызов play() внутри click — без setTimeout/await */
           if (isPlaying(audio)) {
             audio.pause();
           } else {
@@ -1376,7 +1382,6 @@
   bindPlayButtons(1, audio1);
   bindPlayButtons(2, audio2);
 
-  /* Синхронизация иконок и прогресса через события audio */
   [ [1, audio1], [2, audio2] ].forEach(function(pair){
     var which = pair[0];
     var audio = pair[1];
@@ -1400,7 +1405,6 @@
     });
   });
 
-  /* Клик по прогресс-бару — перемотка */
   [ [1, audio1], [2, audio2] ].forEach(function(pair){
     var which = pair[0];
     var audio = pair[1];
@@ -1513,18 +1517,23 @@
   }
 
   /* =========================================================
-     4. НАВИГАЦИЯ МЕЖДУ ЭКРАНАМИ
+     4. НАВИГАЦИЯ МЕЖДУ 5 ЭКРАНАМИ
+     0: счётчик
+     1: фото
+     2: выбор
+     3: скретч
+     4: финал
      ========================================================= */
 
   var screens = [
     $('#screen1'),
     $('#screen2'),
     $('#screen3'),
-    $('#screen4')
+    $('#screen4'),
+    $('#screen5')
   ];
 
   var currentScreen = 0;
-  var scratchInited = false;
 
   function goTo(index){
     if (index === currentScreen) return;
@@ -1535,7 +1544,8 @@
     screens[index].scrollTop = 0;
     currentScreen = index;
 
-    if (index === 3) enterFinal();
+    if (index === 3) onEnterScratchScreen();
+    if (index === 4) onEnterFinalScreen();
   }
 
   $('#toScreen2').addEventListener('click', function(){ goTo(1); });
@@ -1543,112 +1553,153 @@
   $('#toScreen4').addEventListener('click', function(){ goTo(3); });
 
   /* =========================================================
-     5. ВХОД В ФИНАЛЬНЫЙ ЭКРАН
+     5. ЭКРАН 3 — ВЫБОР ПЛАШЕК
      ========================================================= */
 
-  var finalEntered = false;
+  var selectedOptions = [];
+  var optionBtns = $$('.option-btn');
+  var toScreen4Btn = $('#toScreen4');
 
-  function enterFinal(){
-    if (finalEntered) return;
-    finalEntered = true;
+  optionBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var value = btn.getAttribute('data-option');
+      var idx = selectedOptions.indexOf(value);
 
-    /* Жёстко останавливаем первый трек */
-    stopAudioCompletely(audio1);
-    syncIconsFor(1);
-    syncProgressFor(1);
+      if (idx === -1) {
+        selectedOptions.push(value);
+        btn.classList.add('selected');
+      } else {
+        selectedOptions.splice(idx, 1);
+        btn.classList.remove('selected');
+      }
 
-    /* Инициализируем скретч-слой */
-    if (!scratchInited) {
-      scratchInited = true;
-      setTimeout(initScratch, 60);
-    }
-  }
+      if (selectedOptions.length > 0) {
+        toScreen4Btn.classList.add('shown');
+      } else {
+        toScreen4Btn.classList.remove('shown');
+      }
+    });
+  });
 
   /* =========================================================
-     6. СКРЕТЧ-КАРТОЧКА
+     6. ЭКРАН 4 — СКРЕТЧ-КАРТОЧКА
+     Инициализация строго в момент открытия экрана,
+     когда блок уже видим и имеет реальные размеры.
      ========================================================= */
 
-  var scratchOverlay = $('#scratchOverlay');
+  var scratchCard = $('#scratchCard');
   var scratchCanvas = $('#scratchCanvas');
   var scratchCtx = scratchCanvas.getContext('2d');
 
+  var scratchInited = false;
   var scratchDone = false;
   var scratching = false;
   var lastScratchX = null;
   var lastScratchY = null;
   var scratchCheckTimer = null;
+  var scratchInitTries = 0;
+
+  function onEnterScratchScreen(){
+    if (scratchInited || scratchDone) return;
+    /* Даём экрану стать видимым, затем инициализируем канвас */
+    setTimeout(initScratch, 60);
+  }
 
   function initScratch(){
-    var rect = scratchOverlay.getBoundingClientRect();
-    var w = Math.max(1, Math.round(rect.width));
-    var h = Math.max(1, Math.round(rect.height));
+    if (scratchInited || scratchDone) return;
+
+    var rect = scratchCard.getBoundingClientRect();
+    var w = Math.round(rect.width);
+    var h = Math.round(rect.height);
+
+    /* Если размеры нулевые (экран ещё не отрисовался) — повторяем попытку */
+    if (w < 20 || h < 20) {
+      scratchInitTries++;
+      if (scratchInitTries < 40) {
+        setTimeout(initScratch, 50);
+      }
+      return;
+    }
+
+    scratchInited = true;
+    scratchInitTries = 0;
+
     var scale = Math.min(window.devicePixelRatio || 1, 2);
 
-    scratchCanvas.width  = w * scale;
-    scratchCanvas.height = h * scale;
+    scratchCanvas.width  = Math.round(w * scale);
+    scratchCanvas.height = Math.round(h * scale);
     scratchCanvas.style.width  = w + 'px';
     scratchCanvas.style.height = h + 'px';
 
     scratchCtx.setTransform(scale, 0, 0, scale, 0, 0);
 
+    drawFrost(w, h);
+
+    attachScratchEvents();
+    startScratchCheck();
+  }
+
+  function drawFrost(w, h){
     /* Морозный градиент */
     var grad = scratchCtx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, 'rgba(212, 226, 246, 0.96)');
-    grad.addColorStop(0.45, 'rgba(190, 210, 238, 0.94)');
-    grad.addColorStop(1, 'rgba(168, 192, 226, 0.92)');
+    grad.addColorStop(0,    'rgba(214, 228, 248, 0.97)');
+    grad.addColorStop(0.45, 'rgba(192, 212, 240, 0.95)');
+    grad.addColorStop(1,    'rgba(170, 194, 228, 0.93)');
     scratchCtx.fillStyle = grad;
     scratchCtx.fillRect(0, 0, w, h);
 
     /* Лёгкая «кристаллическая» текстура */
-    for (var i = 0; i < 160; i++) {
-      scratchCtx.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.16).toFixed(3) + ')';
+    for (var i = 0; i < 220; i++) {
+      scratchCtx.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.18).toFixed(3) + ')';
       scratchCtx.beginPath();
       scratchCtx.arc(
         Math.random() * w,
         Math.random() * h,
-        Math.random() * 2.2 + 0.4,
+        Math.random() * 2.4 + 0.4,
         0,
         Math.PI * 2
       );
       scratchCtx.fill();
     }
 
-    /* Подпись */
-    scratchCtx.fillStyle = 'rgba(52, 74, 116, 0.78)';
+    /* Тексты */
+    var baseFont = Math.max(13, Math.min(20, Math.round(w / 24)));
+
     scratchCtx.textAlign = 'center';
     scratchCtx.textBaseline = 'middle';
 
-    var baseFont = Math.max(14, Math.min(18, Math.round(w / 34)));
+    /* Иконка-снежинка сверху */
+    scratchCtx.font = Math.round(baseFont * 2) + 'px serif';
+    scratchCtx.fillStyle = 'rgba(52, 74, 116, 0.35)';
+    scratchCtx.fillText('❄', w / 2, h / 2 - baseFont * 2.8);
+
+    /* Основной текст */
+    scratchCtx.fillStyle = 'rgba(52, 74, 116, 0.85)';
     scratchCtx.font = '600 ' + baseFont + 'px Inter, Arial, sans-serif';
-    scratchCtx.fillText('Сотри пальцем,', w / 2, h / 2 - baseFont * 1.05);
+    scratchCtx.fillText('Сотри пальцем,', w / 2, h / 2 - baseFont * 0.6);
 
     scratchCtx.font = '500 ' + Math.round(baseFont * 0.86) + 'px Inter, Arial, sans-serif';
-    scratchCtx.fillText('чтобы открыть финальный саундтрек', w / 2, h / 2 + baseFont * 0.95);
-
-    /* Небольшая иконка-снежинка сверху */
-    scratchCtx.font = Math.round(baseFont * 1.8) + 'px serif';
-    scratchCtx.fillStyle = 'rgba(52, 74, 116, 0.35)';
-    scratchCtx.fillText('❄', w / 2, h / 2 - baseFont * 2.6);
-
-    attachScratchEvents();
-    startScratchCheck();
+    scratchCtx.fillText('чтобы открыть', w / 2, h / 2 + baseFont * 1.1);
+    scratchCtx.fillText('финальный саундтрек', w / 2, h / 2 + baseFont * 2.35);
   }
 
   function scratchAt(x, y){
-    var radius = Math.max(22, Math.min(34, scratchOverlay.getBoundingClientRect().width / 22));
+    var radius = Math.max(22, Math.min(34, scratchCard.getBoundingClientRect().width / 20));
 
     scratchCtx.save();
     scratchCtx.globalCompositeOperation = 'destination-out';
+
     scratchCtx.beginPath();
     scratchCtx.arc(x, y, radius, 0, Math.PI * 2);
     scratchCtx.fill();
 
-    /* Соединяем с предыдущей точкой, чтобы линия была непрерывной */
+    /* Соединяем с предыдущей точкой линией, чтобы стирание было непрерывным */
     if (lastScratchX !== null && lastScratchY !== null) {
       var dx = x - lastScratchX;
       var dy = y - lastScratchY;
       var dist = Math.sqrt(dx * dx + dy * dy);
       var steps = Math.max(1, Math.ceil(dist / (radius * 0.5)));
+
       for (var i = 1; i < steps; i++) {
         var t = i / steps;
         scratchCtx.beginPath();
@@ -1678,14 +1729,11 @@
       cy = e.clientY;
     }
 
-    /* Переводим из CSS-пикселей в логические координаты канваса */
-    var scaleX = scratchCanvas.width / rect.width;
-    var scaleY = scratchCanvas.height / rect.height;
-    var dprScale = Math.min(window.devicePixelRatio || 1, 2);
-
+    /* Логические координаты = CSS-координаты относительно канваса,
+       так как мы применили ctx.setTransform(scale,0,0,scale,0,0). */
     return {
-      x: (cx - rect.left) * (scaleX / dprScale),
-      y: (cy - rect.top)  * (scaleY / dprScale)
+      x: cx - rect.left,
+      y: cy - rect.top
     };
   }
 
@@ -1741,8 +1789,7 @@
 
     var total = 0;
     var cleared = 0;
-    /* Каждый 8-й пиксель — быстро и достаточно точно */
-    var step = 8 * 4;
+    var step = 8 * 4; /* каждый 8-й пиксель */
     for (var i = 3; i < data.length; i += step) {
       total++;
       if (data[i] < 128) cleared++;
@@ -1773,15 +1820,13 @@
   function finishScratch(){
     scratching = false;
 
-    scratchOverlay.classList.add('done');
-    $('#finalContent').classList.add('shown');
-
-    /* Запускаем плавное появление фраз мостика */
-    startBridgeAnimation();
+    /* Плавно переходим на финальный экран:
+       сама секция screen4 плавно угаснет по transition, а screen5 так же плавно появится. */
+    goTo(4);
   }
 
   /* =========================================================
-     7. ПОЯВЛЕНИЕ ТЕКСТА И КАПСУЛЫ НА ФИНАЛЬНОМ ЭКРАНЕ
+     7. ЭКРАН 5 — ФИНАЛЬНЫЙ
      ========================================================= */
 
   var bridgeStarted = false;
@@ -1828,6 +1873,15 @@
 
     var lastAt = FIRST + (phrases.length - 1) * STEP;
     finalTimers.push(setTimeout(revealCapsule, lastAt + 1000));
+  }
+
+  function onEnterFinalScreen(){
+    /* Жёстко останавливаем первый трек */
+    stopAudioCompletely(audio1);
+    syncIconsFor(1);
+    syncProgressFor(1);
+
+    startBridgeAnimation();
   }
 
   /* =========================================================
@@ -1887,36 +1941,7 @@
   });
 
   /* =========================================================
-     10. ЭКРАН 3 — ВЫБОР ПЛАШЕК
-     ========================================================= */
-
-  var selectedOptions = [];
-  var optionBtns = $$('.option-btn');
-  var toScreen4Btn = $('#toScreen4');
-
-  optionBtns.forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var value = btn.getAttribute('data-option');
-      var idx = selectedOptions.indexOf(value);
-
-      if (idx === -1) {
-        selectedOptions.push(value);
-        btn.classList.add('selected');
-      } else {
-        selectedOptions.splice(idx, 1);
-        btn.classList.remove('selected');
-      }
-
-      if (selectedOptions.length > 0) {
-        toScreen4Btn.classList.add('shown');
-      } else {
-        toScreen4Btn.classList.remove('shown');
-      }
-    });
-  });
-
-  /* =========================================================
-     11. КАПСУЛА ЖЕЛАНИЙ (два поля + выбранные плашки)
+     10. КАПСУЛА ЖЕЛАНИЙ (два поля + выбранные плашки)
      ========================================================= */
 
   var MONTHS = [
@@ -1971,7 +1996,6 @@
 
     renderTicket();
 
-    /* Финальная строка — плавно */
     setTimeout(function(){
       finalPhrase.classList.add('shown');
     }, 700);
@@ -2063,7 +2087,7 @@
   }
 
   /* =========================================================
-     12. ГЕНЕРАЦИЯ PNG-БИЛЕТА НА CANVAS
+     11. ГЕНЕРАЦИЯ PNG-БИЛЕТА НА CANVAS
      ========================================================= */
 
   function roundRectPath(ctx, x, y, w, h, r){
@@ -2243,7 +2267,7 @@
           height: Math.max(540, h)
         };
 
-        if (layout.height <= 980) break;
+        if (layout.height <= 1100) break;
         size -= 2;
       }
 
@@ -2254,7 +2278,6 @@
 
       ctx.scale(S, S);
 
-      /* Внешний фон */
       ctx.fillStyle = '#07090f';
       ctx.fillRect(0, 0, W, H);
 
@@ -2270,14 +2293,12 @@
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      /* Левая панель */
       var lg = ctx.createLinearGradient(0, 0, LW, H);
       lg.addColorStop(0, 'rgba(232,165,88,0.20)');
       lg.addColorStop(1, 'rgba(232,165,88,0.03)');
       ctx.fillStyle = lg;
       ctx.fillRect(0, 0, LW, H);
 
-      /* Перфорация */
       ctx.save();
       ctx.setLineDash([9, 9]);
       ctx.lineWidth = 2;
@@ -2288,7 +2309,6 @@
       ctx.stroke();
       ctx.restore();
 
-      /* Вырезы */
       ctx.fillStyle = '#07090f';
       ctx.beginPath();
       ctx.arc(LW, 0, 20, 0, Math.PI * 2);
@@ -2297,20 +2317,17 @@
       ctx.arc(LW, H, 20, 0, Math.PI * 2);
       ctx.fill();
 
-      /* Год */
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = '#ffd9a0';
       ctx.font = '700 72px "Inter", Arial, sans-serif';
       ctx.fillText('2027', LW / 2, H / 2 - 30);
 
-      /* Подпись */
       ctx.fillStyle = 'rgba(232,236,245,0.55)';
       ctx.font = '500 11px "Inter", Arial, sans-serif';
       drawSpaced(ctx, 'КАПСУЛА', LW / 2, H / 2 + 30, 3.2);
       drawSpaced(ctx, 'ЖЕЛАНИЙ', LW / 2, H / 2 + 50, 3.2);
 
-      /* Блоки */
       var y = padTop;
 
       for (var bi = 0; bi < blocks.length; bi++) {
@@ -2346,7 +2363,6 @@
         }
       }
 
-      /* Дата */
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = 'rgba(232,236,245,0.5)';
@@ -2355,7 +2371,6 @@
 
       ctx.restore();
 
-      /* Рамка */
       roundRectPath(ctx, 1, 1, W - 2, H - 2, R);
       ctx.lineWidth = 2;
       ctx.strokeStyle = 'rgba(232,165,88,0.32)';
@@ -2399,7 +2414,7 @@
   }
 
   /* =========================================================
-     13. МЕЛОЧИ
+     12. МЕЛОЧИ
      ========================================================= */
 
   window.addEventListener('pageshow', function(){
