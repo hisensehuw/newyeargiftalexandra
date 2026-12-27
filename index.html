@@ -562,9 +562,9 @@ p{ margin:0 0 14px; line-height:1.55; }
   pointer-events: none;
   filter: drop-shadow(0 8px 20px rgba(0,0,0,0.5));
 }
-/* при клике выезжает ВЫШЕ: из-под приоткрытой крышки видно ~30% верхушки (камера+вспышка) */
+/* при клике выезжает ЧУТЬ МЕНЬШЕ: видна только верхушка с камерой (≈12% корпуса), но не целиком */
 .gift-phone.out{
-  transform: translate(16px, -58px) rotate(17deg);
+  transform: translate(14px, -34px) rotate(15deg);
 }
 
 /* 4. Слой 3 — передняя стенка коробки с золотой вертикальной лентой */
@@ -2069,18 +2069,18 @@ body.light-mode #snow{ opacity:0.75; }
       giftPhone.classList.add('out');
     });
 
-    // 620 мс — вспышка
+    // 240 мс — вспышка
     setTimeout(function(){
       flash.classList.add('on');
-    }, 620);
+    }, 240);
 
-    // 950 мс — переход к финальному экрану + плавное растворение вспышки
+    // 560 мс — переход к финальному экрану + плавное растворение вспышки
     setTimeout(function(){
       showScreen(8);
       flash.classList.add('slow');
       flash.classList.remove('on');
       setTimeout(function(){ flash.classList.remove('slow'); }, 1000);
-    }, 950);
+    }, 560);
   }
 
   giftBox.addEventListener('click', openGift);
