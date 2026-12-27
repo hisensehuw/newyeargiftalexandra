@@ -76,7 +76,11 @@
     padding:28px 20px;
     opacity:0;
     visibility:hidden;
+    -webkit-transform:translateY(20px);
     transform:translateY(20px);
+    -webkit-transition:opacity .7s ease,
+               -webkit-transform .85s cubic-bezier(.22,1,.36,1),
+               visibility 0s linear .7s;
     transition:opacity .7s ease,
                transform .85s cubic-bezier(.22,1,.36,1),
                visibility 0s linear .7s;
@@ -94,7 +98,11 @@
   .screen.active{
     opacity:1;
     visibility:visible;
+    -webkit-transform:none;
     transform:none;
+    -webkit-transition:opacity .7s ease,
+               -webkit-transform .85s cubic-bezier(.22,1,.36,1),
+               visibility 0s;
     transition:opacity .7s ease,
                transform .85s cubic-bezier(.22,1,.36,1),
                visibility 0s;
@@ -119,11 +127,13 @@
     text-align:center;
     max-width:430px;
     color:var(--muted);
+    -webkit-transition:opacity .45s ease, -webkit-transform .45s ease;
     transition:opacity .45s ease, transform .45s ease;
   }
 
   .hint.swap{
     opacity:0;
+    -webkit-transform:translateY(-8px);
     transform:translateY(-8px);
   }
 
@@ -150,13 +160,16 @@
   .bridge .phrase{
     display:inline-block;
     opacity:0;
+    -webkit-transform:translateY(6px);
     transform:translateY(6px);
+    -webkit-transition:opacity .95s ease, -webkit-transform .95s cubic-bezier(.22,1,.36,1);
     transition:opacity .95s ease,
                transform .95s cubic-bezier(.22,1,.36,1);
   }
 
   .bridge .phrase.shown{
     opacity:1;
+    -webkit-transform:none;
     transform:none;
   }
 
@@ -169,12 +182,15 @@
     color:var(--muted);
     font-weight:300;
     opacity:0;
+    -webkit-transform:translateY(10px);
     transform:translateY(10px);
+    -webkit-transition:opacity .8s ease, -webkit-transform .8s cubic-bezier(.22,1,.36,1);
     transition:opacity .8s ease, transform .8s cubic-bezier(.22,1,.36,1);
   }
 
   .final-phrase.shown{
     opacity:1;
+    -webkit-transform:none;
     transform:none;
   }
 
@@ -271,19 +287,26 @@
     background:linear-gradient(160deg, #ffe3b6, #e8a558);
     box-shadow:0 8px 22px rgba(232,165,88,.28),
                inset 0 1px 0 rgba(255,255,255,.55);
+    -webkit-transition:transform .2s cubic-bezier(.22,1,.36,1),
+               box-shadow .2s ease,
+               filter .2s ease;
     transition:transform .2s cubic-bezier(.22,1,.36,1),
                box-shadow .2s ease,
                filter .2s ease;
   }
 
   .play-btn:hover{
+    -webkit-transform:scale(1.06);
     transform:scale(1.06);
     filter:brightness(1.05);
     box-shadow:0 10px 26px rgba(232,165,88,.36),
                inset 0 1px 0 rgba(255,255,255,.55);
   }
 
-  .play-btn:active{ transform:scale(.95); }
+  .play-btn:active{
+    -webkit-transform:scale(.95);
+    transform:scale(.95);
+  }
 
   .play-btn:focus-visible{
     outline:2px solid rgba(255,217,160,.75);
@@ -366,6 +389,7 @@
     z-index:5;
     touch-action:none;
     cursor:crosshair;
+    -webkit-transition:opacity .85s ease;
     transition:opacity .85s ease;
   }
 
@@ -388,14 +412,17 @@
 
   .reveal{
     opacity:0;
+    -webkit-transform:translateY(12px);
     transform:translateY(12px);
     pointer-events:none;
+    -webkit-transition:opacity .6s ease, -webkit-transform .6s cubic-bezier(.22,1,.36,1);
     transition:opacity .6s ease,
                transform .6s cubic-bezier(.22,1,.36,1);
   }
 
   .reveal.shown{
     opacity:1;
+    -webkit-transform:none;
     transform:none;
     pointer-events:auto;
   }
@@ -421,19 +448,26 @@
     -webkit-backdrop-filter:blur(12px);
     box-shadow:0 10px 30px rgba(0,0,0,.4),
                inset 0 1px 0 rgba(255,255,255,.12);
+    -webkit-transition:transform .25s cubic-bezier(.22,1,.36,1),
+               box-shadow .25s ease,
+               background .25s ease;
     transition:transform .25s cubic-bezier(.22,1,.36,1),
                box-shadow .25s ease,
                background .25s ease;
   }
 
   .btn:hover{
+    -webkit-transform:translateY(-2px);
     transform:translateY(-2px);
     background:linear-gradient(180deg, rgba(255,255,255,.17), rgba(255,255,255,.06));
     box-shadow:0 16px 42px rgba(0,0,0,.5),
                inset 0 1px 0 rgba(255,255,255,.14);
   }
 
-  .btn:active{ transform:translateY(0) scale(.98); }
+  .btn:active{
+    -webkit-transform:translateY(0) scale(.98);
+    transform:translateY(0) scale(.98);
+  }
 
   .btn:focus-visible{
     outline:2px solid rgba(255,217,160,.7);
@@ -476,16 +510,22 @@
     position:relative;
     width:clamp(190px, 60vw, 250px);
     aspect-ratio:1 / 1.36;
-    perspective:1400px;
+    -webkit-perspective: 1400px;
+    perspective: 1400px;
     cursor:pointer;
     flex:0 0 auto;
-    transform:rotate(var(--rot, 0deg));
-    transition:transform .8s cubic-bezier(.22,1,.36,1);
-    will-change:transform;
+    -webkit-transform: rotate(var(--rot, 0deg)) translateZ(0);
+    transform: rotate(var(--rot, 0deg)) translateZ(0);
+    -webkit-transition: -webkit-transform .8s cubic-bezier(.22,1,.36,1);
+    transition: transform .8s cubic-bezier(.22,1,.36,1);
+    will-change: transform;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
   }
 
   .card.flipped{
-    transform:rotate(0deg) translateY(-6px);
+    -webkit-transform: rotate(0deg) translateY(-6px) translateZ(0);
+    transform: rotate(0deg) translateY(-6px) translateZ(0);
     z-index:3;
   }
 
@@ -493,12 +533,18 @@
     position:relative;
     width:100%;
     height:100%;
-    transform-style:preserve-3d;
-    transition:transform .9s cubic-bezier(.4,.15,.2,1);
+    -webkit-transform-style: preserve-3d;
+    transform-style: preserve-3d;
+    -webkit-transform: rotateY(0deg);
+    transform: rotateY(0deg);
+    -webkit-transition: -webkit-transform .9s cubic-bezier(.4,.15,.2,1);
+    transition: transform .9s cubic-bezier(.4,.15,.2,1);
+    will-change: transform;
   }
 
   .card.flipped .card-inner{
-    transform:rotateY(180deg);
+    -webkit-transform: rotateY(180deg);
+    transform: rotateY(180deg);
   }
 
   .card-face{
@@ -506,9 +552,10 @@
     inset:0;
     border-radius:10px;
     overflow:hidden;
-    backface-visibility:hidden;
-    -webkit-backface-visibility:hidden;
-    transform:translateZ(0);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
   }
 
   .card-back{
@@ -540,7 +587,8 @@
   }
 
   .card-front{
-    transform:rotateY(180deg);
+    -webkit-transform: rotateY(180deg) translateZ(0);
+    transform: rotateY(180deg) translateZ(0);
     background:#f4f1ea;
     padding:10px 10px 0;
     display:flex;
@@ -563,10 +611,14 @@
     height:100%;
     object-fit:cover;
     display:block;
-    transition:transform .6s cubic-bezier(.22,1,.36,1);
+    -webkit-transition: -webkit-transform .6s cubic-bezier(.22,1,.36,1);
+    transition: transform .6s cubic-bezier(.22,1,.36,1);
   }
 
-  .photo-wrap:hover img{ transform:scale(1.04); }
+  .photo-wrap:hover img{
+    -webkit-transform:scale(1.04);
+    transform:scale(1.04);
+  }
 
   .photo-wrap.img-missing{
     background:linear-gradient(160deg, #2b3345, #1a2030);
@@ -612,6 +664,7 @@
     -webkit-backdrop-filter:blur(10px);
     opacity:0;
     visibility:hidden;
+    -webkit-transition:opacity .35s ease, visibility 0s linear .35s;
     transition:opacity .35s ease, visibility 0s linear .35s;
     cursor:zoom-out;
   }
@@ -619,6 +672,7 @@
   .modal.open{
     opacity:1;
     visibility:visible;
+    -webkit-transition:opacity .35s ease, visibility 0s;
     transition:opacity .35s ease, visibility 0s;
   }
 
@@ -630,12 +684,17 @@
     border-radius:14px;
     box-shadow:0 30px 80px rgba(0,0,0,.7),
                0 0 0 1px rgba(255,255,255,.08);
+    -webkit-transform:scale(.94);
     transform:scale(.94);
+    -webkit-transition:-webkit-transform .4s cubic-bezier(.22,1,.36,1);
     transition:transform .4s cubic-bezier(.22,1,.36,1);
     display:block;
   }
 
-  .modal.open img{ transform:scale(1); }
+  .modal.open img{
+    -webkit-transform:scale(1);
+    transform:scale(1);
+  }
 
   /* ================= ЭКРАН 3 — ВОПРОС ================= */
 
@@ -663,6 +722,10 @@
     line-height:1.4;
     text-align:left;
     cursor:pointer;
+    -webkit-transition:border-color .25s ease,
+               background .25s ease,
+               -webkit-transform .25s cubic-bezier(.22,1,.36,1),
+               color .25s ease;
     transition:border-color .25s ease,
                background .25s ease,
                transform .25s cubic-bezier(.22,1,.36,1),
@@ -683,6 +746,9 @@
     font-size:12px;
     font-weight:700;
     color:transparent;
+    -webkit-transition:border-color .25s ease,
+               background .25s ease,
+               color .25s ease;
     transition:border-color .25s ease,
                background .25s ease,
                color .25s ease;
@@ -693,7 +759,10 @@
     background:rgba(255,255,255,.06);
   }
 
-  .option-btn:active{ transform:scale(.99); }
+  .option-btn:active{
+    -webkit-transform:scale(.99);
+    transform:scale(.99);
+  }
 
   .option-btn:focus-visible{
     outline:2px solid rgba(255,217,160,.7);
@@ -730,13 +799,16 @@
     box-shadow:0 24px 60px rgba(0,0,0,.45),
                inset 0 1px 0 rgba(255,255,255,.06);
     opacity:0;
+    -webkit-transform:translateY(12px);
     transform:translateY(12px);
     pointer-events:none;
+    -webkit-transition:opacity .7s ease, -webkit-transform .7s cubic-bezier(.22,1,.36,1);
     transition:opacity .7s ease, transform .7s cubic-bezier(.22,1,.36,1);
   }
 
   .capsule.shown{
     opacity:1;
+    -webkit-transform:none;
     transform:none;
     pointer-events:auto;
   }
@@ -782,6 +854,7 @@
     font-size:15px;
     line-height:1.55;
     outline:none;
+    -webkit-transition:border-color .25s ease, box-shadow .25s ease, background .25s ease;
     transition:border-color .25s ease, box-shadow .25s ease, background .25s ease;
   }
 
@@ -803,6 +876,7 @@
 
   textarea.shake{
     animation:shake .42s cubic-bezier(.36,.07,.19,.97);
+    -webkit-animation:shake .42s cubic-bezier(.36,.07,.19,.97);
     border-color:rgba(232,120,120,.6);
   }
 
@@ -819,9 +893,19 @@
     to{ opacity:1; transform:none; }
   }
 
+  @-webkit-keyframes ticketIn{
+    from{ opacity:0; -webkit-transform:translateY(22px) scale(.97); }
+    to{ opacity:1; -webkit-transform:none; }
+  }
+
   @keyframes btnIn{
     from{ opacity:0; transform:translateY(10px); }
     to{ opacity:1; transform:none; }
+  }
+
+  @-webkit-keyframes btnIn{
+    from{ opacity:0; -webkit-transform:translateY(10px); }
+    to{ opacity:1; -webkit-transform:none; }
   }
 
   .ticket{
@@ -835,6 +919,7 @@
     background:linear-gradient(150deg, #1a2338 0%, #0c1120 100%);
     border:1px solid rgba(232,165,88,.28);
     box-shadow:0 26px 64px rgba(0,0,0,.58);
+    -webkit-animation:ticketIn .75s cubic-bezier(.22,1,.36,1) both;
     animation:ticketIn .75s cubic-bezier(.22,1,.36,1) both;
   }
 
@@ -847,6 +932,7 @@
     height:18px;
     border-radius:50%;
     background:#080b12;
+    -webkit-transform:translateX(-50%);
     transform:translateX(-50%);
     z-index:2;
   }
@@ -937,6 +1023,7 @@
   }
 
   .ticket-area .btn{
+    -webkit-animation:btnIn .6s cubic-bezier(.22,1,.36,1) .15s both;
     animation:btnIn .6s cubic-bezier(.22,1,.36,1) .15s both;
   }
 
@@ -972,13 +1059,6 @@
     .counter{ padding:20px 8px; }
     .progress{ width:104px; }
     .card{ width:clamp(178px, 64vw, 250px); }
-  }
-
-  @media (prefers-reduced-motion:reduce){
-    .screen, .card, .card-inner, .btn, .modal, .modal img,
-    .bridge .phrase, .capsule, .final-phrase, .player-cover{
-      transition-duration:.01ms !important;
-    }
   }
 </style>
 </head>
@@ -1497,10 +1577,8 @@
 
   /* =========================================================
      4. НАВИГАЦИЯ МЕЖДУ 4 ЭКРАНАМИ
-     0: счётчик
-     1: фото
-     2: выбор
-     3: финал с инеем
+     Используем двойной requestAnimationFrame, чтобы гарантировать
+     запуск CSS-переходов на мобильных браузерах.
      ========================================================= */
 
   var screens = [
@@ -1516,12 +1594,29 @@
     if (index === currentScreen) return;
     if (index < 0 || index >= screens.length) return;
 
-    screens[currentScreen].classList.remove('active');
-    screens[index].classList.add('active');
-    screens[index].scrollTop = 0;
+    var oldScreen = screens[currentScreen];
+    var newScreen = screens[index];
+
+    /* Сначала снимаем .active у старого экрана */
+    oldScreen.classList.remove('active');
+
+    /* Сбрасываем прокрутку у нового */
+    newScreen.scrollTop = 0;
+
     currentScreen = index;
 
-    if (index === 3) onEnterFinalScreen();
+    /* Двойной rAF: первый кадр — браузер фиксирует неактивное состояние
+       (opacity:0, translateY(20px)), второй кадр — добавляем .active
+       и плавный переход гарантированно запускается даже на iOS Safari. */
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        newScreen.classList.add('active');
+
+        if (index === 3) {
+          onEnterFinalScreen();
+        }
+      });
+    });
   }
 
   $('#toScreen2').addEventListener('click', function(){ goTo(1); });
@@ -1580,7 +1675,7 @@
     syncIconsFor(1);
     syncProgressFor(1);
 
-    /* Инициализируем иней строго после того, как экран стал видимым */
+    /* Инициализируем иней после того, как экран стал видимым */
     if (!scratchInited && !scratchDone) {
       setTimeout(initPlayerScratch, 60);
     }
@@ -1619,7 +1714,6 @@
   }
 
   function drawFrost(w, h){
-    /* Морозный градиент */
     var grad = scratchCtx.createLinearGradient(0, 0, w, h);
     grad.addColorStop(0,    'rgba(214, 228, 248, 0.97)');
     grad.addColorStop(0.45, 'rgba(192, 212, 240, 0.95)');
@@ -1627,7 +1721,6 @@
     scratchCtx.fillStyle = grad;
     scratchCtx.fillRect(0, 0, w, h);
 
-    /* Лёгкая «кристаллическая» текстура */
     for (var i = 0; i < 160; i++) {
       scratchCtx.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.16).toFixed(3) + ')';
       scratchCtx.beginPath();
@@ -1641,7 +1734,6 @@
       scratchCtx.fill();
     }
 
-    /* Надпись на инее */
     var baseFont = Math.max(10, Math.min(14, Math.round(Math.min(w / 24, h / 4.5))));
     var line1 = 'Сотри пальцем,';
     var line2 = 'чтобы открыть трек';
@@ -1791,12 +1883,10 @@
   function finishScratch(){
     scratching = false;
 
-    /* Плавно растворяем иней и отключаем перехват событий */
     playerCover.classList.add('done');
     playerCover.style.pointerEvents = 'none';
     scratchCanvas.style.pointerEvents = 'none';
 
-    /* Запускаем появление текста и капсулы */
     startBridgeAnimation();
   }
 
