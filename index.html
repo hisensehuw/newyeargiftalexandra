@@ -351,6 +351,10 @@ p{ margin:0 0 14px; line-height:1.55; }
 #noBtn.floating{
   position:fixed;
   z-index:9999;
+  width:auto;
+  min-width:120px;
+  padding:16px 22px;
+  margin:0;
   box-shadow: 0 18px 40px rgba(0,0,0,0.5), 0 0 26px rgba(232,200,138,0.35);
   border-color: rgba(232,200,138,0.55);
 }
@@ -511,6 +515,8 @@ p{ margin:0 0 14px; line-height:1.55; }
   0%,100%{ transform: rotate(-1.4deg) translateY(0); }
   50%    { transform: rotate(1.4deg) translateY(-5px); }
 }
+
+/* нижняя часть коробки — в ней строго внутри лежит картинка */
 .box-body{
   position:absolute;
   left:0; bottom:0;
@@ -538,6 +544,24 @@ p{ margin:0 0 14px; line-height:1.55; }
   background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(0,0,0,0.22));
   pointer-events:none;
 }
+
+/* картинка внутри .box-body: выезжает строго внутри границ коробки */
+.hidden-gift{
+  position:absolute;
+  left:40px; top:30px;
+  width:140px; height:140px;
+  object-fit:contain;
+  z-index:2;
+  transform-origin:center center;
+  transform: translate(15px, 100%) rotate(14deg);
+  transition: transform 0.22s ease-out;
+  pointer-events:none;
+  filter: drop-shadow(0 8px 20px rgba(0,0,0,0.5));
+}
+.hidden-gift.out{
+  transform: translate(18px, 65%) rotate(14deg);
+}
+
 .box-lid{
   position:absolute;
   left:-7px; top:0;
@@ -573,23 +597,6 @@ p{ margin:0 0 14px; line-height:1.55; }
 }
 .box-lid.open{
   transform: rotate(-13deg);
-}
-
-/* картинка подарка — выезжает из правой щели */
-.hidden-gift{
-  position:absolute;
-  left:45px; top:45px;
-  width:140px; height:140px;
-  object-fit:contain;
-  z-index:1;
-  transform-origin: center center;
-  transform: translate(170%, 170%) rotate(16deg);
-  transition: transform 0.22s ease-out;
-  pointer-events:none;
-  filter: drop-shadow(0 8px 20px rgba(0,0,0,0.5));
-}
-.hidden-gift.out{
-  transform: translate(46px, -54px) rotate(16deg);
 }
 
 .tap-hint{
@@ -666,8 +673,7 @@ body.light-mode #snow{ opacity:0.75; }
   .gift-box{ width:190px; height:168px; }
   .box-body{ width:190px; height:142px; }
   .box-lid{ width:204px; height:42px; left:-7px; }
-  .hidden-gift{ width:120px; height:120px; left:38px; top:40px; }
-  .hidden-gift.out{ transform: translate(38px, -46px) rotate(16deg); }
+  .hidden-gift{ width:120px; height:120px; left:35px; top:30px; }
 }
 @media (prefers-reduced-motion: reduce){
   .btn::after, .boxSway, .tap-hint, .modal-check, .digit-big{ animation: none !important; }
@@ -1094,8 +1100,9 @@ body.light-mode #snow{ opacity:0.75; }
       <h2>Ты взломала новогодний сейф! 🎄✨</h2>
       <div class="gift-wrap">
         <div class="gift-box" id="giftBox">
-          <img src="iphone.png" alt="gift" class="hidden-gift" id="giftImg">
-          <div class="box-body"></div>
+          <div class="box-body">
+            <img src="iphone.png" alt="gift" class="hidden-gift" id="giftImg">
+          </div>
           <div class="box-lid" id="boxLid"></div>
         </div>
       </div>
@@ -1296,6 +1303,11 @@ body.light-mode #snow{ opacity:0.75; }
     if (n === 5) resetSafe();
     if (n === 6) resetScan();
     if (n === 7) resetGift();
+
+    // если уходим с этапа 4 — вернуть «Не я» в сетку, чтобы она не висела в body
+    if (n !== 4){
+      returnNoBtnToGrid();
+    }
 
     window.scrollTo(0, 0);
   }
@@ -1603,6 +1615,21 @@ body.light-mode #snow{ opacity:0.75; }
   let noLastTime = 0;
   let noOrigin = null;
 
+  function returnNoBtnToGrid(){
+    const grid = document.getElementById('stage4Grid');
+    if (!grid) return;
+    if (noBtn.parentNode !== grid) grid.appendChild(noBtn);
+    noBtn.style.position = '';
+    noBtn.style.left = '';
+    noBtn.style.top = '';
+    noBtn.style.zIndex = '';
+    noBtn.style.margin = '';
+    noBtn.style.transform = '';
+    noBtn.style.transition = '';
+    noBtn.classList.remove('floating');
+    noFloating = false;
+  }
+
   function resetStage4(){
     noAttempts = 0;
     noFloating = false;
@@ -1611,25 +1638,17 @@ body.light-mode #snow{ opacity:0.75; }
     noOrigin = null;
 
     noBtn.textContent = 'Не я';
-    noBtn.style.position = '';
-    noBtn.style.left = '';
-    noBtn.style.top = '';
-    noBtn.style.zIndex = '';
-    noBtn.style.transform = '';
-    noBtn.style.transition = '';
-    noBtn.classList.remove('floating');
     noBtn.classList.remove('surrender');
-
-    // вернуть в сетку (на случай повторного входа)
-    const grid = document.getElementById('stage4Grid');
-    if (noBtn.parentNode !== grid) grid.appendChild(noBtn);
+    returnNoBtnToGrid();
 
     // перевязать остальные (верные) кнопки
+    const grid = document.getElementById('stage4Grid');
     grid.querySelectorAll('.opt[data-correct="true"]').forEach(function(b){
       if (b.dataset.bound) return;
       b.dataset.bound = '1';
       b.addEventListener('click', function(){
         if (noSurrendered) return;
+        returnNoBtnToGrid();
         showDigitModal(4, CODE[3], 5, 'Перейти к сейфу 🔐');
       });
     });
@@ -1641,6 +1660,10 @@ body.light-mode #snow{ opacity:0.75; }
 
     const r = noBtn.getBoundingClientRect();
     noOrigin = { left: r.left, top: r.top };
+
+    // ВАЖНО: переносим кнопку в body, чтобы position:fixed считался от экрана,
+    // а не от карточки с backdrop-filter (он создаёт новый контекст позиционирования)
+    document.body.appendChild(noBtn);
 
     noBtn.style.transition = 'none';
     noBtn.style.position = 'fixed';
@@ -1731,15 +1754,9 @@ body.light-mode #snow{ opacity:0.75; }
         noBtn.style.top = noOrigin.top + 'px';
       }
       setTimeout(function(){
-        // возвращаем в поток
-        noBtn.style.position = '';
-        noBtn.style.left = '';
-        noBtn.style.top = '';
-        noBtn.style.zIndex = '';
-        noBtn.classList.remove('floating');
-        noFloating = false;
+        returnNoBtnToGrid();
         noBtn.style.transform = '';
-      }, 470);
+      }, 480);
       return;
     }
 
@@ -1760,6 +1777,7 @@ body.light-mode #snow{ opacity:0.75; }
   noBtn.addEventListener('touchstart', function(e){ noInteract(e); }, { passive: false });
   noBtn.addEventListener('click', function(e){
     if (noSurrendered){
+      returnNoBtnToGrid();
       showDigitModal(4, CODE[3], 5, 'Перейти к сейфу 🔐');
     } else {
       e.preventDefault();
@@ -1968,7 +1986,7 @@ body.light-mode #snow{ opacity:0.75; }
     // 0 мс — крышка приоткрывается с правого угла
     boxLid.classList.add('open');
 
-    // картинка выезжает за 0.22 сек
+    // картинка выезжает за 0.22 сек строго внутри коробки
     requestAnimationFrame(function(){
       giftImg.classList.add('out');
     });
